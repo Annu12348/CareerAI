@@ -4,7 +4,8 @@ import cors from 'cors'
 import userRoutes from "./routes/user.routes.js"
 import errorHandlingMiddleware from './middleware/errorHandling.middleware.js';
 import resumeRoutes from "./routes/resume.routes.js"
-import { config } from './config/config.js';
+import googleRoutes from "./routes/google.routes.js"
+import githubRoutes from "./routes/github.routes.js"
 
 const allowedOrigins = [
   "http://localhost:3000",
@@ -22,9 +23,11 @@ app.use(
 app.use(cookieParser())
 
 app.use("/api/v1/users", userRoutes)
+app.use("/api/v1/users/google", googleRoutes); 
+app.use("/api/v1/users/github", githubRoutes);
+
 app.use("/api/v1/resumes", resumeRoutes)
 
 app.use(errorHandlingMiddleware)
 
 export default app;
-//4:30

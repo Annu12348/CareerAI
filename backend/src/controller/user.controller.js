@@ -218,6 +218,20 @@ class userController {
             next(error)
         }
     }  
+
+    async protectedRoutes(req, res, next) {
+        try {
+            const token = req.cookies.accessToken
+
+            const data = await this.userServices.protectedRoutes(token)
+
+            res.status(200).json({
+                message: "Access to the protected resource was successful."
+            })
+        } catch (error) {
+            next(error)
+        }
+    }
 }
 
 export default userController;

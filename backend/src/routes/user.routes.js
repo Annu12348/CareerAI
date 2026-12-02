@@ -10,8 +10,6 @@ import GithubController from "../controller/github.controller.js";
 const router = express.Router();
 
 const userControllers = new userController()
-const GoogleControllers = new GoogleController()
-const GithubControllers = new GithubController()
 
 router.post(
     "/register",
@@ -63,33 +61,8 @@ router.patch(
 )
 
 router.get(
-    "/google/signup",
-    GoogleControllers.googleSignupInit.bind(GoogleControllers)
-)
-
-router.get(
-    "/google/login",
-    GoogleControllers.googleLoginInit.bind(GoogleControllers)
-)
-
-router.get(
-    "/google/callback",
-    GoogleControllers.googleCallback.bind(GoogleControllers)
-)
-
-router.get(
-    "/github/signup",
-    GithubControllers.githubSignupInit.bind(GithubControllers)
-)
-
-router.get(
-    "/github/login",
-    GithubControllers.githubLoginInit.bind(GithubControllers)
-)
-
-router.get(
-    "/github/callback",
-    GithubControllers.githubCallback.bind(GithubControllers)
+    "/me",
+    userControllers.protectedRoutes.bind(userControllers)
 )
 
 export default router;

@@ -2,10 +2,12 @@ import bcrypt from "bcryptjs"
 import crypto from "crypto";
 import mongoUserRepository from "../respositories/implementations/mongoUserRepository.js";
 import AppError from "../utils/error.js";
-import { generateAccessToken, generateRefreshToken, generateResetToken, hashResetToken, refreshTokenVerify } from "../utils/token.js";
+import { accessTokenVerify, generateAccessToken, generateRefreshToken, generateResetToken, hashResetToken, refreshTokenVerify } from "../utils/token.js";
 import redis from "../redis/redis.js";
 import { emailQueue } from "../queues/email.queue.js";
 import imageKitService from "./imagekit.service.js";
+import { config } from "../config/config.js";
+import jwt from "jsonwebtoken"
 
 const OTP_TTL = 300;
 const OTP_MAX_ATTEMPTS = 5;
@@ -306,8 +308,23 @@ class userServices {
                 })
             }
         }
-        
+
         return updatedUser.profileImage;
+    }
+
+    async protectedRoutes(token) {
+        console.log({token})
+        if (!token) {
+            throw new AppError("Unauthorized token", 404)
+        }
+
+        const decoded = accessTokenVerify(token) //jwt.verify(accessToken, config.JWT_ACCESS_SECRET_KEY);
+
+        if (!decoded) {
+            throw new AppError("Unauthorized access", 401)
+        }
+
+        return decoded
     }
 }
 

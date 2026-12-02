@@ -15,7 +15,7 @@ class mongoUserRepository extends IUserRepository {
 
     async findByEmail(email) {
         try {
-            const user = await userModel.findOne({ email });
+            const user = await userModel.findOne({ email }).select("+password");
             return user;
         } catch (error) {
             throw new AppError(`Failed to find user by email: ${error.message}`, 500, error)
