@@ -226,7 +226,9 @@ class userController {
             const data = await this.userServices.protectedRoutes(token)
 
             res.status(200).json({
-                message: "Access to the protected resource was successful."
+                success: true,
+                message: "Access to the protected resource was successful.",
+                data
             })
         } catch (error) {
             next(error)

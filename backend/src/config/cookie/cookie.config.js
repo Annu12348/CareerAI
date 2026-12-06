@@ -7,7 +7,7 @@ export const accessCookieOptions = {
     secure: isProduction,
     sameSite: "lax",
     path: "/",
-    maxAge: 15 * 60 * 1000
+    maxAge: 1 * 60 * 1000
 }
 
 export const refreshCookieOptions = {

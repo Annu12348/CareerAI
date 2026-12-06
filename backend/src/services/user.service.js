@@ -6,8 +6,6 @@ import { accessTokenVerify, generateAccessToken, generateRefreshToken, generateR
 import redis from "../redis/redis.js";
 import { emailQueue } from "../queues/email.queue.js";
 import imageKitService from "./imagekit.service.js";
-import { config } from "../config/config.js";
-import jwt from "jsonwebtoken"
 
 const OTP_TTL = 300;
 const OTP_MAX_ATTEMPTS = 5;
@@ -313,20 +311,25 @@ class userServices {
     }
 
     async protectedRoutes(token) {
-        console.log({token})
         if (!token) {
-            throw new AppError("Unauthorized token", 404)
+            throw new AppError("Unauthorized token - No token provided", 401)
         }
 
         const decoded = accessTokenVerify(token) //jwt.verify(accessToken, config.JWT_ACCESS_SECRET_KEY);
 
         if (!decoded) {
-            throw new AppError("Unauthorized access", 401)
+            throw new AppError("Unauthorized access - Invalid token", 401)
         }
 
-        return decoded
+        const user = await this.mongoUserRepository.findById(decoded._id)
+
+        if (!user) {
+            throw new AppError("User no longer exists", 401);
+        }
+
+        return user
     }
 }
 
 export default userServices;
-//10:00 AM -  
+ 

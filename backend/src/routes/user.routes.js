@@ -5,8 +5,6 @@ import { errorValidator } from "../middleware/error.validator.js";
 import { forgetPasswordLimiter, verifyOtpLimiter } from "../middleware/rateLimiter.middleware.js";
 import { authenticationUser } from "../middleware/auth.middleware.js";
 import { upload } from "../middleware/upload.middleware.js";
-import GoogleController from "../controller/google.controller.js";
-import GithubController from "../controller/github.controller.js";
 const router = express.Router();
 
 const userControllers = new userController()

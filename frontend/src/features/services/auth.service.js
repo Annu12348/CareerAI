@@ -53,3 +53,15 @@ export const getGithubLoginUrl = async () => {
         withCredentials: true
     })
 }
+
+export const protectedRoutesUrl = async () => {
+    return await instance.get("/users/me", {
+        withCredentials: true
+    })
+}
+
+export const refreshTokenUrl = async () => {
+    return await instance.post("/users/refresh", {}, {
+        withCredentials: true
+    })
+}

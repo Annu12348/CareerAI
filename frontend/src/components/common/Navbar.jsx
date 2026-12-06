@@ -46,7 +46,6 @@ function getInitials(name = "") {
 const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogout, onNotificationClick, onMarkAllRead, onSearch }) => {
   const router = useRouter();
   const { user } = useSelector((state) => state.Auth);
-  console.log(user.firstName);
   const [search, setSearch] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -394,7 +393,7 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
                 <Link
                   href="/auth/profile"
                   role="menuitem"
-                  onClick={closeMenus}
+                  //onClick={closeMenus}
                   className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   <FiUser aria-hidden="true" className="text-base" />
@@ -404,7 +403,7 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
                 <Link
                   href="/users/settings"
                   role="menuitem"
-                  onClick={closeMenus}
+                  //onClick={closeMenus}
                   className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   <FiSettings aria-hidden="true" className="text-base" />
@@ -416,7 +415,7 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={handleLogout}
+                  //onClick={handleLogout}
                   className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-600 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                 >
                   <FiLogOut aria-hidden="true" className="text-base" />
