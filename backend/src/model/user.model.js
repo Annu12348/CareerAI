@@ -99,6 +99,16 @@ const userSchema = mongoose.Schema({
         type: Boolean,
         default: false,
     },
+
+    isOnline: {
+        type: Boolean,
+        default: false
+    },
+
+    lastSeen: {
+        type: Date,
+        default: Date.now
+    }
 }, {
     timestamps: true,
     strict: "throw"
@@ -120,7 +130,12 @@ userSchema.index(
         "authProviders.providerId": 1,
     },
     {
-        unique: true
+        unique: true,
+        partialFilterExpression: {
+            "authProviders.provider": {
+                $type: "string"
+            }
+        }
     }
 )
 

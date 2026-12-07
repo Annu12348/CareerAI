@@ -2,7 +2,7 @@ import express from "express";
 import userController from "../controller/user.controller.js";
 import { forgetPasswordValidation, loginValidator, registerValidator, resetPasswordValidator, verifyOtpValidation } from "../middleware/validator/user.validator.js";
 import { errorValidator } from "../middleware/error.validator.js";
-import { forgetPasswordLimiter, verifyOtpLimiter } from "../middleware/rateLimiter.middleware.js";
+import { forgetPasswordLimiter, loginRateLimiter, registerRateLimiter, verifyOtpLimiter } from "../middleware/rateLimiter.middleware.js";
 import { authenticationUser } from "../middleware/auth.middleware.js";
 import { upload } from "../middleware/upload.middleware.js";
 const router = express.Router();
@@ -11,6 +11,7 @@ const userControllers = new userController()
 
 router.post(
     "/register",
+    registerRateLimiter,
     registerValidator,
     errorValidator,
     userControllers.register.bind(userControllers)
@@ -18,6 +19,7 @@ router.post(
 
 router.post(
     "/login",
+    loginRateLimiter,
     loginValidator,
     errorValidator,
     userControllers.login.bind(userControllers)
@@ -30,17 +32,17 @@ router.post(
 
 router.post(
     "/forget-password",
+    forgetPasswordLimiter,
     forgetPasswordValidation,
     errorValidator,
-    forgetPasswordLimiter,
     userControllers.forgetPassword.bind(userControllers)
 )
 
 router.post(
     "/otp-verify",
+    verifyOtpLimiter,
     verifyOtpValidation,
     errorValidator,
-    verifyOtpLimiter,
     userControllers.otpVerify.bind(userControllers)
 )
 
@@ -61,6 +63,11 @@ router.patch(
 router.get(
     "/me",
     userControllers.protectedRoutes.bind(userControllers)
+)
+
+router.post(
+    "/logout",
+    userControllers.logout.bind(userControllers)
 )
 
 export default router;

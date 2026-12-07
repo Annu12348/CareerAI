@@ -1,3 +1,4 @@
+import { clearCookieOptions } from "../config/cookie/cookie.config.js";
 import userServices from "../services/user.service.js";
 import AppError from "../utils/error.js";
 
@@ -40,17 +41,7 @@ class userController {
             res.status(201).json({
                 success: true,
                 message: "Successfully register in",
-                data: {
-                    _id: user._id,
-                    firstName: user.firstName,
-                    lastName: user.lastName,
-                    email: user.email,
-                    role: user.role,
-                    avatar: user.avatar,
-                    isVerified: user.isVerified,
-                    createdAt: user.createdAt,
-                    updatedAt: user.updatedAt
-                }
+                data: user
             })
         } catch (error) {
             next(error)
@@ -94,9 +85,12 @@ class userController {
                     role: result.user.role,
                     avatar: result.user.avatar,
                     isVerified: result.user.isVerified,
+                    lastSeen: result.user.lastSeen,
+                    isOnline: result.user.isOnline,
+                    authProviders: result.user.authProviders,
+                    profileImage: result.user.profileImage,
                     createdAt: result.user.createdAt,
-                    updatedAt: result.user.updatedAt,
-                    profileImage: result.user.profileImage
+                    updatedAt: result.user.updatedAt
                 },
             })
         } catch (error) {
@@ -217,7 +211,7 @@ class userController {
         } catch (error) {
             next(error)
         }
-    }  
+    }
 
     async protectedRoutes(req, res, next) {
         try {
@@ -229,6 +223,20 @@ class userController {
                 success: true,
                 message: "Access to the protected resource was successful.",
                 data
+            })
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    async logout(req, res, next) {
+        res.clearCookie("accessToken", clearCookieOptions)
+        res.clearCookie("refreshToken", clearCookieOptions)
+
+        try {
+            res.status(200).json({
+                success: true,
+                message: "Logged out successfully"
             })
         } catch (error) {
             next(error)

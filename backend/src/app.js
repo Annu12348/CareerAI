@@ -1,6 +1,7 @@
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
+import helmet from 'helmet'
 import userRoutes from "./routes/user.routes.js"
 import errorHandlingMiddleware from './middleware/errorHandling.middleware.js';
 import resumeRoutes from "./routes/resume.routes.js"
@@ -13,17 +14,27 @@ const allowedOrigins = [
 ];
 
 const app = express();
+
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginResourcePolicy: {
+    policy: "cross-origin"
+  }
+}))
+
 app.use(express.json())
+
 app.use(
-    cors({
-      origin: allowedOrigins,
-      credentials: true,
-    })
-  );
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
 app.use(cookieParser())
 
 app.use("/api/v1/users", userRoutes)
-app.use("/api/v1/users/google", googleRoutes); 
+app.use("/api/v1/users/google", googleRoutes);
 app.use("/api/v1/users/github", githubRoutes);
 
 app.use("/api/v1/resumes", resumeRoutes)

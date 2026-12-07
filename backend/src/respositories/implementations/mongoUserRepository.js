@@ -208,6 +208,26 @@ class mongoUserRepository extends IUserRepository {
             throw new AppError(`Failed to check GitHub account: ${error.message}`, 500, error)
         }
     }
+
+    async updateLoginStatus (userId) {
+        try {
+            const user = await userModel.findByIdAndUpdate(
+                userId,
+                {
+                    isOnline: true,
+                    lastSeen: new Date()
+                },
+                {
+                    new: true,
+                    runValidators: true
+                }
+            )
+
+            return user
+        } catch (error) {
+            throw new AppError(`Failed to check GitHub account: ${error.message}`, 500, error)
+        }
+    }
 }
 
 export default mongoUserRepository;

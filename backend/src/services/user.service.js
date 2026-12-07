@@ -34,7 +34,21 @@ class userServices {
             throw new Error("user created error", 401)
         }
 
-        return user;
+        return {
+            _id: user._id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            role: user.role,
+            avatar: user.avatar,
+            isVerified: user.isVerified,
+            lastSeen: user.lastSeen,
+            isOnline: user.isOnline,
+            authProviders: user.authProviders,
+            profileImage: user.profileImage,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt
+        };
     }
 
     async login(email, password) {
@@ -50,6 +64,16 @@ class userServices {
 
         if (!matchPassword) {
             throw new AppError("Invalid email or password.", 401)
+        }
+
+        if (user.isVerified) {
+            throw new AppError("Please verify your email before logging in.", 403)
+        }
+
+        const status = await this.mongoUserRepository.updateLoginStatus(user._id)
+
+        if (!status) {
+            throw new AppError("Failed to update user login status. Please try again.", 500)
         }
 
         const access = generateAccessToken(user)

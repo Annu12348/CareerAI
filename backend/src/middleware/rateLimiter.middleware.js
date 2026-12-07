@@ -1,5 +1,29 @@
 import rateLimit from "express-rate-limit";
 
+export const registerRateLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    message: {
+        success: false,
+        message: "Too many accounts created from this IP, please try again later."
+    },
+    standardHeaders: true,
+    legacyHeaders: false
+})
+
+export const loginRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+
+    message: {
+        success: false,
+        message: "Too many login attempts from this IP, please try again after 15 minutes."
+    },
+    
+    standardHeaders: true,
+    legacyHeaders: false
+})
+
 export const forgetPasswordLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 5,
@@ -17,7 +41,7 @@ export const verifyOtpLimiter = rateLimit({
     max: 10,
 
     message: {
-        message:  "Too many password reset requests. Please try again later."
+        message: "Too many OTP verification attempts. Please try again later."
     },
 
     standardHeaders: true,
