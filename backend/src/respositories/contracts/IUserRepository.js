@@ -1,5 +1,5 @@
 class IUserRepository {
-    async register (data) {
+    async register(data) {
         throw new Error("method not implement")
     }
 
@@ -26,6 +26,30 @@ class IUserRepository {
     async linkGoogleAccount(userId, googleId) {
         throw new Error("method not implement")
     }
-} 
+
+    async hasGoogleAccount(userId) {
+        throw new Error("method not implement")
+    }
+
+    async findByGithubId(githubId) {
+        throw new Error("method not implement")
+    }
+
+    async linkGithubAccount(userId, githubId) {
+        throw new Error("method not implement")
+    }
+
+    async hasGithubAccount(userId) {
+        throw new Error("method not implement")
+    }
+
+    async updateLoginStatus(userId) {
+        throw new Error("method not implement")
+    }
+
+    async markEmailAsVerified(userId) {
+        throw new Error("method not implement")
+    }
+}
 
 export default IUserRepository;

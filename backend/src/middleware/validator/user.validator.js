@@ -77,6 +77,7 @@ export const verifyOtpValidation = [
         .isNumeric()
         .withMessage("OTP must contain only numbers")
 ];
+
 export const resetPasswordValidator = [
     body("newPassword")
         .trim()
@@ -110,4 +111,23 @@ export const resetPasswordValidator = [
 
             return true;
         }),
+];
+
+export const resendVerificationValidator = [
+    body("email")
+        .trim()
+        .notEmpty()
+        .withMessage("Email is required")
+        .isEmail()
+        .withMessage("Please provide a valid email address")
+        .normalizeEmail(),
+]
+
+export const verifyEmailValidator = [
+    body("token")
+        .trim()
+        .notEmpty()
+        .withMessage("Verification token is required")
+        .isString()
+        .withMessage("Verification token must be a string"),
 ];

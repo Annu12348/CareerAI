@@ -242,6 +242,39 @@ class userController {
             next(error)
         }
     }
+
+    async verifyEmail(req, res, next) {
+        try {
+            const token = req.query.token || req.body.token
+
+            const result = await this.userServices.verifyEmail(token);
+
+            res.status(200).json({
+                success: true,
+                message: result.alreadyVerified
+                    ? "Email is already verified."
+                    : "Email verified successfully. You can now log in.",
+                data: result,
+            })
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    async resendVerification (req, res, next) {
+        try {
+            const { email } = req.body;
+
+            const result = await this.userServices.resendVerification(email)
+
+            res.status(200).json({
+                success: true,
+                message: result,
+            })
+        } catch (error) {
+            next(error)
+        }
+    }
 }
 
 export default userController;

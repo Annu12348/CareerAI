@@ -209,7 +209,7 @@ class mongoUserRepository extends IUserRepository {
         }
     }
 
-    async updateLoginStatus (userId) {
+    async updateLoginStatus(userId) {
         try {
             const user = await userModel.findByIdAndUpdate(
                 userId,
@@ -225,7 +225,28 @@ class mongoUserRepository extends IUserRepository {
 
             return user
         } catch (error) {
-            throw new AppError(`Failed to check GitHub account: ${error.message}`, 500, error)
+            throw new AppError(`Failed to update login status: ${error.message}`, 500, error)
+        }
+    }
+
+    async markEmailAsVerified(userId) {
+        try {
+            const user = await userModel.findByIdAndUpdate(
+                userId,
+                {
+                    $set: {
+                        isVerified: true
+                    }
+                },
+                {
+                    new: true,
+                    runValidators: true
+                }
+            )
+
+            return user;
+        } catch (error) {
+            throw new AppError(`Failed to mark email as verified: ${error.message}`, 500, error)
         }
     }
 }

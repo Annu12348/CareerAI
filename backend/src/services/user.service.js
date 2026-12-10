@@ -2,7 +2,16 @@ import bcrypt from "bcryptjs"
 import crypto from "crypto";
 import mongoUserRepository from "../respositories/implementations/mongoUserRepository.js";
 import AppError from "../utils/error.js";
-import { accessTokenVerify, generateAccessToken, generateRefreshToken, generateResetToken, hashResetToken, refreshTokenVerify } from "../utils/token.js";
+import {
+    accessTokenVerify,
+    decodeAndVerifyEmailToken,
+    generateAccessToken,
+    generateRefreshToken,
+    generateResetToken,
+    hashResetToken,
+    refreshTokenVerify,
+    verifyEmailToken
+} from "../utils/token.js";
 import redis from "../redis/redis.js";
 import { emailQueue } from "../queues/email.queue.js";
 import imageKitService from "./imagekit.service.js";
@@ -32,6 +41,51 @@ class userServices {
 
         if (!user) {
             throw new Error("user created error", 401)
+        }
+
+        const emailToken = verifyEmailToken(user)
+
+        if (!emailToken) {
+            throw new AppError("Failed to Email verification token", 500);
+        }
+
+        const FRONTEND_URL = "http://localhost:3000"
+
+        if (!FRONTEND_URL) {
+            throw new AppError("Frontend URL is not configured", 500);
+        }
+
+        const verificationUrl = `${FRONTEND_URL}/auth/verify-email?token=${encodeURIComponent(emailToken)}`;
+
+        if (!verificationUrl.startsWith("http://") && !verificationUrl.startsWith("https://")) {
+            throw new AppError("Invalid verification URL generated", 500);
+        }
+
+        let job;
+
+        try {
+            job = await emailQueue.add(
+                "sendVerificationEmail",
+                {
+                    email: user.email,
+                    name: user.firstName,
+                    verificationUrl,
+                },
+                {
+                    attempts: 3,
+                    backoff: {
+                        type: "exponential",
+                        delay: 2000,
+                    },
+                    removeOnComplete: true,
+                }
+            );
+        } catch (error) {
+            throw new AppError("Failed to enqueue verification email. Please try again later.", 500);
+        }
+
+        if (!job || !job.id) {
+            throw new AppError("Email queue did not accept the verification job.", 500);
         }
 
         return {
@@ -66,7 +120,7 @@ class userServices {
             throw new AppError("Invalid email or password.", 401)
         }
 
-        if (user.isVerified) {
+        if (!user.isVerified) {
             throw new AppError("Please verify your email before logging in.", 403)
         }
 
@@ -353,7 +407,101 @@ class userServices {
 
         return user
     }
+
+    async verifyEmail(token) {
+        if (!token) {
+            throw new AppError("token not found", 404)
+        }
+
+        const decoded = decodeAndVerifyEmailToken(token)
+
+        const user = await this.mongoUserRepository.findById(decoded.userId);
+
+        if (!user) {
+            throw new AppError("User not found", 404);
+        }
+
+        if (user.isVerified) {
+            return {
+                alreadyVerified: true,
+                email: user.email,
+                isVerified: true,
+            };
+        }
+
+        const updatedUser = await this.mongoUserRepository.markEmailAsVerified(user._id)
+
+        if (!updatedUser) {
+            throw new AppError("Failed to verify email", 500);
+        }
+
+        return {
+            alreadyVerified: false,
+            email: updatedUser.email,
+            isVerified: updatedUser.isVerified,
+        };
+    }
+
+    async resendVerification(email) {
+        const user = await this.mongoUserRepository.findByEmail(email)
+
+        if (!user) {
+            return {
+                message: "If an unverified account exists with this email, a verification link has been sent.",
+            };
+        }
+
+        if (user.isVerified) {
+            throw new AppError("This email is already verified. Please log in.", 400);
+        }
+
+        const verificationToken = verifyEmailToken(user)
+
+        if (!verificationToken) {
+            throw new AppError("Failed to generate verification token", 500);
+        }
+
+        const FRONTEND_URL = "http://localhost:3000"
+
+        if (!FRONTEND_URL) {
+            throw new AppError("Frontend URL is not configured", 500);
+        }
+
+        const verificationUrl = `${FRONTEND_URL}/auth/verify-email?token=${encodeURIComponent(verificationToken)}`;
+
+        if (!verificationUrl.startsWith("http://") && !verificationUrl.startsWith("https://")) {
+            throw new AppError("Invalid verification URL generated", 500);
+        }
+
+        let job;
+
+        try {
+            job = await emailQueue.add(
+                "sendVerificationEmail",
+                {
+                    email: user.email,
+                    name: user.firstName,
+                    verificationUrl,
+                },
+                {
+                    attempts: 3,
+                    backoff: {
+                        type: "exponential",
+                        delay: 2000,
+                    },
+                    removeOnComplete: true,
+                }
+            );
+        } catch (error) {
+            throw new AppError("Failed to enqueue verification email. Please try again later.", 500);
+        }
+
+        if (!job || !job.id) {
+            throw new AppError("Email queue did not accept the verification job.", 500);
+        }
+
+        return "Verification email sent successfully. Please check your inbox.";
+    }
 }
 
 export default userServices;
- 

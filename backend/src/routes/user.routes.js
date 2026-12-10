@@ -1,8 +1,8 @@
 import express from "express";
 import userController from "../controller/user.controller.js";
-import { forgetPasswordValidation, loginValidator, registerValidator, resetPasswordValidator, verifyOtpValidation } from "../middleware/validator/user.validator.js";
+import { forgetPasswordValidation, loginValidator, registerValidator, resendVerificationValidator, resetPasswordValidator, verifyEmailValidator, verifyOtpValidation } from "../middleware/validator/user.validator.js";
 import { errorValidator } from "../middleware/error.validator.js";
-import { forgetPasswordLimiter, loginRateLimiter, registerRateLimiter, verifyOtpLimiter } from "../middleware/rateLimiter.middleware.js";
+import { forgetPasswordLimiter, loginRateLimiter, registerRateLimiter, resendVerificationLimiter, verifyEmailLimiter, verifyOtpLimiter } from "../middleware/rateLimiter.middleware.js";
 import { authenticationUser } from "../middleware/auth.middleware.js";
 import { upload } from "../middleware/upload.middleware.js";
 const router = express.Router();
@@ -69,5 +69,21 @@ router.post(
     "/logout",
     userControllers.logout.bind(userControllers)
 )
+
+router.post(
+    "/verify-email",
+    verifyEmailLimiter,
+    verifyEmailValidator,
+    errorValidator,
+    userControllers.verifyEmail.bind(userControllers)
+)
+
+router.post(
+    "/resend-verification",
+    resendVerificationLimiter,
+    resendVerificationValidator,
+    errorValidator,
+    userControllers.resendVerification.bind(userControllers)
+);
 
 export default router;

@@ -13,13 +13,13 @@ export const loginApi = async (data) => {
 }
 
 export const forgetPassword = async (email) => {
-    return await instance.post("/users/forget-password", {email}, {
+    return await instance.post("/users/forget-password", { email }, {
         withCredentials: true
     })
 }
 
 export const verifyOtpApi = async (email, otp) => {
-    return await instance.post("/users/otp-verify", {email, otp}, {
+    return await instance.post("/users/otp-verify", { email, otp }, {
         withCredentials: true
     })
 }
@@ -64,4 +64,18 @@ export const refreshTokenUrl = async () => {
     return await instance.post("/users/refresh", {}, {
         withCredentials: true
     })
+}
+
+export const accountVerify = async (token) => {
+    return await instance.post("/users/verify-email", { token })
+}
+
+export const resendVerification = async (email) => {
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!normalizedEmail) {
+        throw new Error("Email is required to resend verification link.");
+    }
+
+    return await instance.post("/users/resend-verification", {email:normalizedEmail})
 }

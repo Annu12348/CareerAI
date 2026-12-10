@@ -19,7 +19,7 @@ export const loginRateLimiter = rateLimit({
         success: false,
         message: "Too many login attempts from this IP, please try again after 15 minutes."
     },
-    
+
     standardHeaders: true,
     legacyHeaders: false
 })
@@ -29,6 +29,7 @@ export const forgetPasswordLimiter = rateLimit({
     max: 5,
 
     message: {
+        success: false,
         message: "Too many password reset requests. Please try again later."
     },
 
@@ -41,9 +42,34 @@ export const verifyOtpLimiter = rateLimit({
     max: 10,
 
     message: {
+        success: false,
         message: "Too many OTP verification attempts. Please try again later."
     },
 
     standardHeaders: true,
     legacyHeaders: false
 })
+
+export const resendVerificationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 3,
+
+    message: {
+        success: false,
+        message: "Too many verification email requests. Please try again after 15 minutes.",
+    },
+
+    standardHeaders: true,
+    legacyHeaders: false
+})
+
+export const verifyEmailLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, 
+    max: 10,
+    message: {
+      success: false,
+      message: "Too many verification attempts. Please try again later.",
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });

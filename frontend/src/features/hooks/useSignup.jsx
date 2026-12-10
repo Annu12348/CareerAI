@@ -1,14 +1,11 @@
 import React, { useState } from 'react'
 import { useRouter } from "next/navigation";
-import { useDispatch } from "react-redux";
 import { validationSignup } from '../validator/auth.validator';
 import { signupApi } from '../services/auth.service';
-import { setUser } from '../redux/slice/authSlice';
 
 const useSignup = () => {
     const [error, setError] = useState({});
     const [loading, setLoading] = useState(false)
-    const dispatch = useDispatch()
     const router = useRouter()
     const [formData, setFormData] = useState({
         firstName: "",
@@ -37,8 +34,22 @@ const useSignup = () => {
             setLoading(true);
 
             const result = await signupApi(formData)
-            dispatch(setUser(result.data.data))
-            router.push("/auth/login");
+
+            const verificationEmail = (
+                result?.data?.data?.email ||
+                formData.email ||
+                ""
+            ).trim().toLowerCase();
+
+            if (typeof window !== "undefined" && verificationEmail) {
+                sessionStorage.setItem("pendingVerificationEmail", verificationEmail);
+            }
+
+            const targetUrl = verificationEmail
+                ? `/auth/check-email?email=${encodeURIComponent(verificationEmail)}`
+                : "/auth/check-email";
+
+            router.push(targetUrl);
         } catch (error) {
             console.error("signup error:", error);
 
