@@ -1,6 +1,6 @@
-import ResumeList from "../../../../features/resume/components/ResumeList";
+import Navbar from "../../../../components/common/Navbar";
 
 export default function CreateResumePage() {
   //return <ResumeList />;
-  return "dd"
+  return <Navbar />
 }

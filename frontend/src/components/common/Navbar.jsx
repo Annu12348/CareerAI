@@ -1,6 +1,42 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import useLogout from "../../features/hooks/useLogout";
+
+const Navbar = () => {
+  const { logouts, loading } = useLogout();
+
+  return (
+    <nav className="w-full px-4 py-3 text-black bg-white border-b flex items-center justify-between">
+      <h1 className="text-lg font-bold">CareerAI</h1>
+      <button
+        type="button"
+        onClick={logouts}
+        disabled={loading}
+        className="px-4 py-1.5 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+      >
+        {loading ? "Logging out..." : "Logout"}
+      </button>
+    </nav>
+  );
+};
+
+export default Navbar;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/*import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FiSearch, FiBell, FiChevronDown, FiUser, FiSettings, FiLogOut, FiCheck } from "react-icons/fi";
@@ -198,7 +234,7 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
   return (
     <header className="sticky top-0 z-30 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md">
       <div className="flex h-[72px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Left: Search only */}
+        {/* Left: Search only 
         <form
           onSubmit={handleSearchSubmit}
           role="search"
@@ -232,9 +268,9 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
           </div>
         </form>
 
-        {/* Right: Notifications and profile */}
+        {/* Right: Notifications and profile 
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-          {/* Notifications */}
+          {/* Notifications 
           <div className="relative" ref={notificationsRef}>
             <button
               type="button"
@@ -331,7 +367,7 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
 
           <div className="h-8 w-px bg-slate-200" aria-hidden="true" />
 
-          {/* Profile dropdown */}
+          {/* Profile dropdown 
           <div className="relative" ref={profileRef}>
             <button
               type="button"
@@ -430,4 +466,4 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
   );
 }
 
-export default TopNavbar;
+export default TopNavbar;*/}

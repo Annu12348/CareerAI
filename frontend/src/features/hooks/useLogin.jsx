@@ -5,7 +5,7 @@ import { validationLogin } from '../validator/auth.validator';
 import { loginApi } from '../services/auth.service';
 import { useRouter } from "next/navigation";
 import { useDispatch } from 'react-redux';
-import { setClear } from '../redux/slice/authSlice';
+import { setUser } from '../redux/slice/authSlice';
 
 const useLogin = () => {
     const [error, setError] = useState({});
@@ -22,7 +22,7 @@ const useLogin = () => {
             setLoading(true)
 
             const result = await loginApi(formData);
-            dispatch(setClear(null))
+            dispatch(setUser(result.data.data))
             router.push("/")
         } catch (error) {
             console.error("signup error:", error);
