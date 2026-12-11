@@ -28,8 +28,8 @@ export const oauthStateCookieOptions = {
 
 export const clearCookieOptions = {
     httpOnly: true,
+    sameSite: isProduction ? "none" : "lax",
     secure: isProduction,
-    sameSite: "lax",
     path: "/"
 }
 

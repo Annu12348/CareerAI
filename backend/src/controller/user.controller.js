@@ -229,20 +229,6 @@ class userController {
         }
     }
 
-    async logout(req, res, next) {
-        res.clearCookie("accessToken", clearCookieOptions)
-        res.clearCookie("refreshToken", clearCookieOptions)
-
-        try {
-            res.status(200).json({
-                success: true,
-                message: "Logged out successfully"
-            })
-        } catch (error) {
-            next(error)
-        }
-    }
-
     async verifyEmail(req, res, next) {
         try {
             const token = req.query.token || req.body.token
@@ -275,6 +261,20 @@ class userController {
             next(error)
         }
     }
+
+    async logout (req, res, next) {
+        try {
+            res.clearCookie("accessToken", clearCookieOptions);
+            res.clearCookie("refreshToken", clearCookieOptions);
+    
+            return res.status(200).json({
+                success: true,
+                message: "Logged out successfully.",
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
 }
 
 export default userController;

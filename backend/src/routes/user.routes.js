@@ -11,7 +11,7 @@ const userControllers = new userController()
 
 router.post(
     "/register",
-    //registerRateLimiter,
+    registerRateLimiter,
     registerValidator,
     errorValidator,
     userControllers.register.bind(userControllers)
@@ -66,11 +66,6 @@ router.get(
 )
 
 router.post(
-    "/logout",
-    userControllers.logout.bind(userControllers)
-)
-
-router.post(
     "/verify-email",
     verifyEmailLimiter,
     verifyEmailValidator,
@@ -85,5 +80,10 @@ router.post(
     errorValidator,
     userControllers.resendVerification.bind(userControllers)
 );
+
+router.post(
+    "/logout",
+    userControllers.logout.bind(userControllers)
+)
 
 export default router;

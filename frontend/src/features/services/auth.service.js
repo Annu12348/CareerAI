@@ -79,3 +79,7 @@ export const resendVerification = async (email) => {
 
     return await instance.post("/users/resend-verification", {email:normalizedEmail})
 }
+
+export const logout = async () => {
+    return await instance.post("/users/logout")
+}
