@@ -53,6 +53,7 @@ class GithubService {
 
         // GitHub token response application/x-www-form-urlencoded format me bhi aa sakta hai
         let accessToken = tokenResponse.data.access_token;
+
         if (!accessToken && typeof tokenResponse.data === "string") {
             const parsedData = new URLSearchParams(tokenResponse.data);
             accessToken = parsedData.get("access_token");
@@ -126,7 +127,7 @@ class GithubService {
             firstName: data.firstName,
             lastName: data.lastName,
             email: data.email,
-            isVerified: data.emailVerified,
+            isVerified: true,
             profileImage: {
                 url: data.profileImage,
                 fileId: null,
@@ -147,6 +148,24 @@ class GithubService {
     async handleGithubAuthWithMode(githubUser, authMode) {
         const existingUser = await this.mongoUserRepository.findByEmail(githubUser.email);
 
+        if (existingUser) {
+            const primaryProvider = existingUser.authProviders?.[0]?.provider;
+            if (primaryProvider && primaryProvider !== "github") {
+                const providerLabel = primaryProvider.toUpperCase();
+                throw new AppError(
+                    `This account is registered via ${providerLabel}. Please sign in using ${providerLabel}.`,
+                    403
+                );
+            }
+
+            if (!existingUser.isVerified) {
+                throw new AppError(
+                    "Your account is not verified. Please verify your email before logging in.",
+                    403
+                );
+            }
+        }
+
         // 1. Signup Mode: Agar email pehle se exist karti hai, toh login par redirect karo
         if (authMode === "signup" && existingUser) {
             return {
@@ -164,9 +183,17 @@ class GithubService {
 
         let user = await this.findGithubUser(githubUser.githubId);
 
+        if (user && !user.isVerified) {
+            throw new AppError(
+                "Your account is not verified. Please verify your email before logging in.",
+                403
+            );
+        }
+
         if (!user && existingUser) {
             // Agar email match ho gayi par GitHub provider link nahi hai, toh account link kar do
             user = await this.mongoUserRepository.linkGithubAccount(existingUser._id, githubUser.githubId);
+            
             if (!user) {
                 user = existingUser;
             }

@@ -32,12 +32,31 @@ class userServices {
         const existsUser = await this.mongoUserRepository.findByEmail(email);
 
         if (existsUser) {
+            const existingProvider = existsUser.authProviders?.[0]?.provider;
+
+            if (existingProvider && existingProvider !== "local") {
+                throw new AppError(
+                    `This email is already registered via ${existingProvider.toUpperCase()}. Please sign in using ${existingProvider}.`,
+                    403
+                );
+            }
+
             throw new AppError("User already exists", 401)
         }
 
         data.password = await bcrypt.hash(data.password, 10)
 
-        const user = await this.mongoUserRepository.register(data);
+        const payload = {
+            ...data,
+            authProviders: [
+                {
+                    provider: "local",
+                    providerId: crypto.randomUUID()
+                },
+            ],
+        };
+
+        const user = await this.mongoUserRepository.register(payload);
 
         if (!user) {
             throw new Error("user created error", 401)
@@ -114,6 +133,18 @@ class userServices {
             throw new AppError("Invalid email or password.", 401)
         }
 
+        const primaryProvider = user.authProviders?.[0]?.provider;
+
+        if (primaryProvider !== "local") {
+            const providerLabel = primaryProvider
+                ? primaryProvider.toUpperCase()
+                : "an external provider";
+            throw new AppError(
+                `This account is registered via ${providerLabel}. Please sign in using ${providerLabel}.`,
+                403
+            );
+        }
+
         const matchPassword = await bcrypt.compare(password, user.password)
 
         if (!matchPassword) {
@@ -161,6 +192,23 @@ class userServices {
 
         if (!user) {
             throw new AppError("If the account exists, an OTP has been sent.", 404);
+        }
+
+        const primaryProvider = user.authProviders?.[0]?.provider;
+
+        if (primaryProvider && primaryProvider !== "local") {
+            const providerLabel = primaryProvider.toUpperCase();
+            throw new AppError(
+                `This account is registered via ${providerLabel}. Password reset is not available. Please sign in using ${providerLabel}.`,
+                403
+            );
+        }
+
+        if (!user.isVerified) {
+            throw new AppError(
+                "Please verify your email before requesting a password reset.",
+                403
+            );
         }
 
         const otp = crypto.randomInt(100000, 1000000).toString()

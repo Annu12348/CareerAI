@@ -80,14 +80,14 @@ class GoogleServices {
     //5
     async createGoogleUser(data) {
         if (!data?.googleId || !data?.email) {
-            throw new Error("Invalid Google user information", 400);
+            throw new AppError("Invalid Google user information", 400);
         }
 
         const google = await this.mongoUserRepository.register({
             firstName: data.firstName,
             lastName: data.lastName,
             email: data.email,
-            isVerified: data.emailVerified,
+            isVerified: true,
             profileImage: {
                 url: data.profileImage,
                 fileId: null,
@@ -111,6 +111,10 @@ class GoogleServices {
         )
 
         if (user) {
+            if (!user.isVerified) {
+                throw new AppError("Your account is not verified. Please verify your email before logging in.", 403);
+            }
+
             return {
                 user,
                 isNewUser: false,
@@ -123,6 +127,20 @@ class GoogleServices {
         )
 
         if (existsEmailUser) {
+            const primaryProvider = existsEmailUser.authProviders?.[0]?.provider;
+
+            if (primaryProvider && primaryProvider !== "google") {
+                const providerLabel = primaryProvider.toUpperCase();
+                throw new AppError(
+                    `This account is registered via ${providerLabel}. Please sign in using ${providerLabel}.`,
+                    403
+                );
+            }
+
+            if (!existsEmailUser.isVerified) {
+                throw new AppError("Your account is not verified. Please verify your email before logging in.", 403);
+            }
+
             return {
                 user: null,
                 existingUser: existsEmailUser,
@@ -150,6 +168,10 @@ class GoogleServices {
                 );
 
                 if (existingUser) {
+                    if (!existingUser.isVerified) {
+                        throw new AppError("Your account is not verified. Please verify your email before logging in.", 403);
+                    }
+
                     return {
                         user: existingUser,
                         isNewUser: false,
@@ -164,6 +186,21 @@ class GoogleServices {
 
     async handleGoogleAuthWithMode(googleUser, authMode) {
         const existingUser = await this.mongoUserRepository.findByEmail(googleUser.email);
+
+        if (existingUser) {
+            const primaryProvider = existingUser.authProviders?.[0]?.provider;
+            if (primaryProvider && primaryProvider !== "google") {
+                const providerLabel = primaryProvider.toUpperCase();
+                throw new AppError(
+                    `This account is registered via ${providerLabel}. Please sign in using ${providerLabel}.`,
+                    403
+                );
+            }
+
+            if (!existingUser.isVerified) {
+                throw new AppError("Your account is not verified. Please verify your email before logging in.", 403);
+            }
+        }
 
         if (authMode === "signup" && existingUser) {
             return {

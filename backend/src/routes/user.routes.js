@@ -11,7 +11,7 @@ const userControllers = new userController()
 
 router.post(
     "/register",
-    registerRateLimiter,
+    //registerRateLimiter,
     registerValidator,
     errorValidator,
     userControllers.register.bind(userControllers)
