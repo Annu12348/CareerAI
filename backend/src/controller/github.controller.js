@@ -79,8 +79,6 @@ class GithubController {
                 );
             }
 
-            console.log({ code, state, savedState });
-
             if (
                 typeof code !== "string" ||
                 typeof state !== "string" ||

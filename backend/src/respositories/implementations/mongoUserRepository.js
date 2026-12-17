@@ -218,7 +218,7 @@ class mongoUserRepository extends IUserRepository {
                     lastSeen: new Date()
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     runValidators: true
                 }
             )
@@ -247,6 +247,26 @@ class mongoUserRepository extends IUserRepository {
             return user;
         } catch (error) {
             throw new AppError(`Failed to mark email as verified: ${error.message}`, 500, error)
+        }
+    }
+
+    async updateLogoutStatus(userId) {
+        try {
+            const user = await userModel.findByIdAndUpdate(
+                userId,
+                {
+                    isOnline: false,
+                    lastSeen: new Date()
+                },
+                {
+                    returnDocument: "after",
+                    runValidators: true
+                }
+            )
+
+            return user;
+        } catch (error) {
+            throw new AppError(`Failed to update login status: ${error.message}`, 500, error)
         }
     }
 }

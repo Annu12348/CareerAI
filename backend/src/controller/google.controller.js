@@ -68,9 +68,6 @@ class GoogleController {
         try {
             const { code, state, error } = req.query;
 
-            console.log("CALLBACK QUERY:", req.query);
-            console.log("CALLBACK COOKIES:", req.cookies);
-
             const savedState = req.cookies?.[
                 googleConfig.stateCookieName
             ]
@@ -93,8 +90,6 @@ class GoogleController {
                     //`${frontendUrl}/login?error=google_access_denied`
                 );
             }
-
-            console.log({ code, state, savedState })
 
             if (
                 typeof code !== "string" ||

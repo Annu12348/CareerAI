@@ -2,34 +2,30 @@ import { config } from "../config.js";
 
 const isProduction = config.NODE_ENV === "production"
 
-export const accessCookieOptions = {
+const baseCookieOptions = {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
+    secure: isProduction, // HTTPS production ke liye true, local HTTP ke liye false
+    sameSite: isProduction ? "none" : "lax",
     path: "/",
+};
+
+export const accessCookieOptions = {
+    ...baseCookieOptions,
     maxAge: 1 * 60 * 1000
 }
 
 export const refreshCookieOptions = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
-    path: "/",
+    ...baseCookieOptions,
     //maxAge: 7 * 24 * 60 * 60 * 1000
     maxAge: 2 * 60 * 1000
 }
 
 export const oauthStateCookieOptions = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
+    ...baseCookieOptions,
     maxAge: 10 * 60 * 1000,
 }
 
 export const clearCookieOptions = {
-    httpOnly: true,
-    sameSite: isProduction ? "none" : "lax",
-    secure: isProduction,
-    path: "/"
+    ...baseCookieOptions,
 }
 

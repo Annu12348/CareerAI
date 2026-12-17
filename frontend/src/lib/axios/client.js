@@ -1,9 +1,8 @@
-
-import axios from 'axios';
-import { refreshTokenUrl } from '../../features/services/auth.service';
+import axios from "axios";
+import { refreshTokenUrl } from "@/features/services/auth.service";
 
 const instance = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL,
+    baseURL: "http://localhost:5000/api/v1",
     headers: {
         "Content-Type": "application/json",
     },
@@ -47,7 +46,7 @@ instance.interceptors.response.use(
             error.response?.status !== 401 ||
             !originalRequest ||
             originalRequest._retry ||
-            originalRequest.url?.includes('/users/refresh')
+            originalRequest.url?.includes("/users/refresh")
         ) {
             console.log("Refresh skipped");
             return Promise.reject(error);
@@ -76,7 +75,6 @@ instance.interceptors.response.use(
             console.log("Retrying original API:", originalRequest.url);
 
             return instance(originalRequest);
-
         } catch (refreshError) {
             console.error(
                 "Refresh API failed:",
@@ -87,7 +85,6 @@ instance.interceptors.response.use(
             processQueue(refreshError);
 
             return Promise.reject(refreshError);
-
         } finally {
             isRefreshing = false;
             console.log("Refresh process completed");
@@ -96,3 +93,8 @@ instance.interceptors.response.use(
 );
 
 export default instance;
+
+//const isDev = process.env.NODE_ENV === "development";
+//const debugLog = (...args) => {
+  //  if (isDev) console.log(...args);
+//};

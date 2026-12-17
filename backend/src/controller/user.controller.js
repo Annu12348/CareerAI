@@ -1,26 +1,10 @@
-import { clearCookieOptions } from "../config/cookie/cookie.config.js";
+import {
+    accessCookieOptions,
+    clearCookieOptions,
+    refreshCookieOptions,
+} from "../config/cookie/cookie.config.js";
 import userServices from "../services/user.service.js";
 import AppError from "../utils/error.js";
-
-const accessCookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite:
-        process.env.NODE_ENV === "production"
-            ? "none"
-            : "lax",
-    maxAge: 15 * 60 * 1000,
-}
-
-const refreshCookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite:
-        process.env.NODE_ENV === "production"
-            ? "none"
-            : "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000
-};
 
 class userController {
     constructor() {
@@ -54,25 +38,9 @@ class userController {
 
             const result = await this.userServices.login(email, password)
 
-            res.cookie("accessToken", result.access, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite:
-                    process.env.NODE_ENV === "production"
-                        ? "none"
-                        : "lax",
-                maxAge: 15 * 60 * 1000,
-            });
+            res.cookie("accessToken", result.access, accessCookieOptions);
 
-            res.cookie("refreshToken", result.refresh, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite:
-                    process.env.NODE_ENV === "production"
-                        ? "none"
-                        : "lax",
-                maxAge: 7 * 24 * 60 * 60 * 1000
-            });
+            res.cookie("refreshToken", result.refresh, refreshCookieOptions);
 
             res.status(200).json({
                 success: true,
@@ -103,20 +71,12 @@ class userController {
             const refresh = req.cookies.refreshToken;
 
             if (!refresh) {
-                throw new AppError("Refresh token not found", 404)
+                throw new AppError("Refresh token not found", 401)
             }
 
             const newAccessToken = await this.userServices.refreshToken(refresh)
 
-            res.cookie("accessToken", newAccessToken, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite:
-                    process.env.NODE_ENV === "production"
-                        ? "none"
-                        : "lax",
-                maxAge: 15 * 60 * 1000,
-            });
+            res.cookie("accessToken", newAccessToken, accessCookieOptions);
 
             res.status(200).json({
                 success: true,
@@ -247,7 +207,7 @@ class userController {
         }
     }
 
-    async resendVerification (req, res, next) {
+    async resendVerification(req, res, next) {
         try {
             const { email } = req.body;
 
@@ -262,14 +222,20 @@ class userController {
         }
     }
 
-    async logout (req, res, next) {
+    async logout(req, res, next) {
         try {
+            const userId = req.id
+            console.log(userId)
+
+            const user = await this.userServices.logout(userId)
+
             res.clearCookie("accessToken", clearCookieOptions);
             res.clearCookie("refreshToken", clearCookieOptions);
-    
+
             return res.status(200).json({
                 success: true,
                 message: "Logged out successfully.",
+                data: user
             });
         } catch (error) {
             next(error);

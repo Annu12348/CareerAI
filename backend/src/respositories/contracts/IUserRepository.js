@@ -50,6 +50,10 @@ class IUserRepository {
     async markEmailAsVerified(userId) {
         throw new Error("method not implement")
     }
+
+    async updateLogoutStatus(userId) {
+        throw new Error("method not implement")
+    }
 }
 
 export default IUserRepository;

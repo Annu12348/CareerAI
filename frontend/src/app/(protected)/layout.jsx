@@ -1,5 +1,6 @@
 import { verifyAuthentication } from "../../lib/auth";
-import { redirect } from "next/navigation"
+import { redirect } from "next/navigation";
+import AuthSessionSync from "../../components/authSession/AuthSessionSync"
 
 export default async function ProtectedLayout({ children }) {
     const user = await verifyAuthentication();
@@ -10,7 +11,8 @@ export default async function ProtectedLayout({ children }) {
 
     return (
         <>
-            {children}
+          <AuthSessionSync user={user} />
+          {children}
         </>
-    );
+      );
 }

@@ -88,6 +88,8 @@ class GoogleServices {
             lastName: data.lastName,
             email: data.email,
             isVerified: true,
+            isOnline: true,
+            lastSeen: new Date(),
             profileImage: {
                 url: data.profileImage,
                 fileId: null,
@@ -217,7 +219,16 @@ class GoogleServices {
         }
 
         const userResult = await this.findOrCreateUser(googleUser);
-        const user = userResult.user || userResult.existingUser;
+        let user = userResult.user || userResult.existingUser;
+
+        const userId = user._id
+
+        if (userId) {
+            const updatedUser = await this.mongoUserRepository.updateLoginStatus(userId);
+            if (updatedUser) {
+                user = updatedUser;
+            }
+        }
 
         return {
             status: "SUCCESS",

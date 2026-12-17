@@ -438,16 +438,21 @@ class userServices {
 
     async protectedRoutes(token) {
         if (!token) {
-            throw new AppError("Unauthorized token - No token provided", 401)
+            throw new AppError("Unauthorized token - No token provided", 401);
         }
 
-        const decoded = accessTokenVerify(token) //jwt.verify(accessToken, config.JWT_ACCESS_SECRET_KEY);
-
-        if (!decoded) {
-            throw new AppError("Unauthorized access - Invalid token", 401)
+        let decoded;
+        try {
+            decoded = accessTokenVerify(token);
+        } catch (error) {
+            throw new AppError("Unauthorized access - Invalid or expired token", 401);
         }
 
-        const user = await this.mongoUserRepository.findById(decoded._id)
+        if (!decoded?._id) {
+            throw new AppError("Unauthorized access - Invalid token payload", 401);
+        }
+
+        const user = await this.mongoUserRepository.findById(decoded._id);
 
         if (!user) {
             throw new AppError("User no longer exists", 401);
@@ -549,6 +554,26 @@ class userServices {
         }
 
         return "Verification email sent successfully. Please check your inbox.";
+    }
+
+    async logout(userId) {
+        if (!userId) {
+            throw new AppError("userId is required", 400)
+        }
+
+        const user = await this.mongoUserRepository.findById(userId)
+
+        if (!user) {
+            throw new AppError("user not found", 404)
+        }
+
+        const update = await this.mongoUserRepository.updateLogoutStatus(userId)
+
+        if (!update) {
+            throw new AppError("Failed to update logout status", 500)
+        }
+
+        return update;
     }
 }
 

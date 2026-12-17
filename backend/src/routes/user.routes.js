@@ -19,7 +19,7 @@ router.post(
 
 router.post(
     "/login",
-    loginRateLimiter,
+    //loginRateLimiter,
     loginValidator,
     errorValidator,
     userControllers.login.bind(userControllers)
@@ -83,6 +83,7 @@ router.post(
 
 router.post(
     "/logout",
+    authenticationUser,
     userControllers.logout.bind(userControllers)
 )
 

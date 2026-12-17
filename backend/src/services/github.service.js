@@ -128,6 +128,8 @@ class GithubService {
             lastName: data.lastName,
             email: data.email,
             isVerified: true,
+            isOnline: true,
+            lastSeen: new Date(),
             profileImage: {
                 url: data.profileImage,
                 fileId: null,
@@ -201,6 +203,16 @@ class GithubService {
 
         if (!user) {
             user = await this.createGithubUser(githubUser);
+        }
+
+        const userId = user._id
+        
+        if (userId) {
+            const updatedUser = await this.mongoUserRepository.updateLoginStatus(userId)
+
+            if (updatedUser) {
+                user = updatedUser;
+            }
         }
 
         return {

@@ -1,99 +1,111 @@
-import "server-only"
-import { cookies } from "next/headers"
+import "server-only";
+import { cookies } from "next/headers";
+
+const REQUEST_TIMEOUT_MS = 5000;
+
+const extractAccessTokenFromHeaders = (headers) => {
+  if (!headers) return null;
+
+  const cookieStrings =
+    typeof headers.getSetCookie === "function"
+      ? headers.getSetCookie()
+      : [headers.get("set-cookie")].filter(Boolean);
+
+  for (const rawCookie of cookieStrings) {
+    const match = rawCookie.match(/(?:^|,\s*|;\s*)accessToken=([^;]+)/);
+    if (match?.[1]) {
+      return match[1];
+    }
+  }
+
+  return null;
+};
 
 export const verifyAuthentication = async () => {
-    const cookieStore = await cookies()
+  const cookieStore = await cookies();
 
-    const accessToken = cookieStore.get("accessToken")?.value;
-    const refreshToken = cookieStore.get("refreshToken")?.value;
+  const accessToken = cookieStore.get("accessToken")?.value;
+  const refreshToken = cookieStore.get("refreshToken")?.value;
 
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!accessToken && !refreshToken) {
+    return null;
+  }
 
-    if (!backendUrl) {
-        throw new Error("BACKEND_URL is not configured");
-    }
+  const backendUrl =
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:5000/api/v1";
+  const cleanBackendUrl = backendUrl.replace(/\/+$/, "");
 
-    const cleanBackendUrl = backendUrl.replace(/\/+$/, "");
+  const fetchUser = async (token) => {
+    return await fetch(`${cleanBackendUrl}/users/me`, {
+      method: "GET",
+      headers: {
+        Cookie: `accessToken=${token}`,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  };
 
-    const fetchUser = async (token) => {
-        return await fetch(`${cleanBackendUrl}/users/me`, {
-            method: "GET",
-            headers: {
-                Cookie: `accessToken=${token}`,
-            },
-            cache: "no-store"
-        })
-    }
+  let response = null;
 
-    let response = null;
-
-    // 1. Pehle access token se try karein
-    if (accessToken) {
-        try {
-            response = await fetchUser(accessToken);
-        } catch (error) {
-            throw new Error("Unable to connect to authentication server");
-        }
-    }
-
-    // 2. Agar access token expire (401) ho gaya aur refresh token available hai
-    if ((!accessToken || response?.status === 401) && refreshToken) {
-        try {
-            const refreshResponse = await fetch(`${cleanBackendUrl}/users/refresh`, {
-                method: "POST",
-                headers: {
-                    Cookie: `refreshToken=${refreshToken}`,
-                },
-                cache: "no-store"
-            });
-
-            if (refreshResponse.ok) {
-                // Backend res.cookie bhej raha hai, isiliye Set-Cookie header se naya access token extract karein
-                const setCookieHeader = refreshResponse.headers.get("set-cookie");
-                let newAccessToken = null;
-
-                if (setCookieHeader) {
-                    const match = setCookieHeader.match(/accessToken=([^;]+)/);
-                    if (match) {
-                        newAccessToken = match[1];
-                    }
-                }
-
-                if (newAccessToken) {
-                    // Naye token ke sath /users/me ko dobara fetch karein
-                    response = await fetchUser(newAccessToken);
-                }
-            }
-        } catch (error) {
-            return null;
-        }
-    }
-
-    if (!response || response.status === 401) {
-        return null;
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            `Authentication verification failed: ${response.status}`
-        );
-    }
-
-    let result;
+  if (accessToken) {
     try {
-        result = await response.json();
+      response = await fetchUser(accessToken);
     } catch {
-        throw new Error("Invalid authentication API response");
+      throw new Error("Unable to connect to authentication server");
     }
+  }
 
-    if (
-        !result?.success ||
-        !result?.data ||
-        typeof result.data !== "object" ||
-        Array.isArray(result.data)
-    ) {
-        throw new Error("Invalid authenticated user response");
+  if ((!accessToken || response?.status === 401) && refreshToken) {
+    try {
+      const refreshResponse = await fetch(`${cleanBackendUrl}/users/refresh`, {
+        method: "POST",
+        headers: {
+          Cookie: `refreshToken=${refreshToken}`,
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+
+      if (refreshResponse.ok) {
+        const newAccessToken = extractAccessTokenFromHeaders(
+          refreshResponse.headers
+        );
+
+        if (newAccessToken) {
+          response = await fetchUser(newAccessToken);
+        }
+      }
+    } catch {
+      throw new Error("Unable to refresh authentication session");
     }
+  }
 
-    return result.data;
-}
+  if (!response || response.status === 401) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Authentication verification failed: ${response.status}`);
+  }
+
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("Invalid authentication API response");
+  }
+
+  if (
+    !result?.success ||
+    !result?.data ||
+    typeof result.data !== "object" ||
+    Array.isArray(result.data)
+  ) {
+    throw new Error("Invalid authenticated user response");
+  }
+
+  return result.data;
+};

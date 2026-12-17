@@ -23,7 +23,7 @@ const useLogin = () => {
 
             const result = await loginApi(formData);
             dispatch(setUser(result.data.data))
-            router.push("/")
+            router.push("/users/resumes")
         } catch (error) {
             console.error("signup error:", error);
 

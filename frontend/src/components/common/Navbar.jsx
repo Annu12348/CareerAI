@@ -1,39 +1,25 @@
 "use client";
 
+import React from 'react'
 import useLogout from "../../features/hooks/useLogout";
 
 const Navbar = () => {
   const { logouts, loading } = useLogout();
-
   return (
-    <nav className="w-full px-4 py-3 text-black bg-white border-b flex items-center justify-between">
-      <h1 className="text-lg font-bold">CareerAI</h1>
+    <div>
       <button
-        type="button"
-        onClick={logouts}
-        disabled={loading}
-        className="px-4 py-1.5 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
-      >
-        {loading ? "Logging out..." : "Logout"}
-      </button>
-    </nav>
-  );
-};
+                  type="button"
+                  onClick={logouts}
+                  disabled={loading}
+                  className="px-4 py-1.5 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                >
+                  {loading ? "Logging out..." : "Logout"}
+                </button>
+    </div>
+  )
+}
 
-export default Navbar;
-
-
-
-
-
-
-
-
-
-
-
-
-
+export default Navbar
 
 
 {/*import { useCallback, useEffect, useRef, useState } from "react";
@@ -41,6 +27,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FiSearch, FiBell, FiChevronDown, FiUser, FiSettings, FiLogOut, FiCheck } from "react-icons/fi";
 import { useSelector } from "react-redux";
+import useLogout from "../../features/hooks/useLogout";
 
 const DEFAULT_NOTIFICATIONS = [
   {
@@ -82,9 +69,11 @@ function getInitials(name = "") {
 const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogout, onNotificationClick, onMarkAllRead, onSearch }) => {
   const router = useRouter();
   const { user } = useSelector((state) => state.Auth);
+  console.log(user)
   const [search, setSearch] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const { logouts, loading } = useLogout();
   const [localNotifications, setLocalNotifications] =
     useState(notifications);
 
@@ -332,8 +321,8 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
                       >
                         <span
                           className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.unread
-                              ? "bg-indigo-500"
-                              : "bg-transparent"
+                            ? "bg-indigo-500"
+                            : "bg-transparent"
                             }`}
                         />
 
@@ -367,6 +356,21 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
 
           <div className="h-8 w-px bg-slate-200" aria-hidden="true" />
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
           {/* Profile dropdown 
           <div className="relative" ref={profileRef}>
             <button
@@ -384,7 +388,7 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
                 {avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={avatarUrl}
+                    src="https://images.unsplash.com/photo-1581382575275-97901c2635b7?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
                     alt=""
                     className="h-full w-full object-cover"
                   />
@@ -450,12 +454,11 @@ const TopNavbar = ({ notifications = DEFAULT_NOTIFICATIONS, unreadCount, onLogou
 
                 <button
                   type="button"
-                  role="menuitem"
-                  //onClick={handleLogout}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-600 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                  onClick={logouts}
+                  disabled={loading}
+                  className="px-4 py-1.5 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
                 >
-                  <FiLogOut aria-hidden="true" className="text-base" />
-                  Logout
+                  {loading ? "Logging out..." : "Logout"}
                 </button>
               </div>
             )}
