@@ -17,8 +17,7 @@ export const generateRefreshToken = (user) => {
     const refresh = jwt.sign(
         { _id: user._id, user: user.role },
         config.JWT_REFRESH_SECRET_KEY,
-        //{ expiresIn: "7d" }
-        { expiresIn: "2m" }
+        { expiresIn: "7d" }
     )
  
     return refresh;

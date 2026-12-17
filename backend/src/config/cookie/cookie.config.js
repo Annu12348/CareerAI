@@ -16,8 +16,7 @@ export const accessCookieOptions = {
 
 export const refreshCookieOptions = {
     ...baseCookieOptions,
-    //maxAge: 7 * 24 * 60 * 60 * 1000
-    maxAge: 2 * 60 * 1000
+    maxAge: 7 * 24 * 60 * 60 * 1000
 }
 
 export const oauthStateCookieOptions = {
