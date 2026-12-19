@@ -1,4 +1,4 @@
-"use client";
+/*"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
@@ -64,4 +64,4 @@ const useProtectedRoutes = () => {
     };
 };
 
-export default useProtectedRoutes;
+export default useProtectedRoutes;*/

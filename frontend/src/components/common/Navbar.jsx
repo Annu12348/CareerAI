@@ -5,6 +5,7 @@ import React, { useRef, useState } from 'react'
 import Link from "next/link";
 import useLogout from "../../features/hooks/useLogout";
 import { FiSearch, FiBell, FiChevronDown, FiUser, FiSettings, FiLogOut, FiCheck } from "react-icons/fi";
+import { useSelector } from 'react-redux';
 
 const DEFAULT_NOTIFICATIONS = [
   {
@@ -53,11 +54,12 @@ const Navbar = ({ notifications = DEFAULT_NOTIFICATIONS, onSearch, onNotificatio
   const [profileOpen, setProfileOpen] = useState(false);
   const { logouts, loading } = useLogout();
   const [search, setSearch] = useState("");
+  const { user } = useSelector((state) => state.Auth);
 
-  const displayName = "Your Profile" //user?.name || user?.fullName || "Your Profile";
-  const displayRole = "CareerAI Member" //user?.role || "CareerAI Member";
+  const displayName = user?.firstName || user?.lastName || "Your Profile";
+  const displayRole = user?.role || "CareerAI Member";
   const avatarUrl = "https://images.unsplash.com/photo-1797238203171-9f40660d083e?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" //user?.avatar || user?.profileImage || "";
-  const email =  "annu@annu.com"  //user?.email || "";
+  const email =  user?.email || "";
 
   const computedUnreadCount = localNotifications.filter(
     (notification) => notification.unread

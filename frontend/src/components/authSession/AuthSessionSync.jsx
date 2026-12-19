@@ -1,22 +1,26 @@
 "use client";
 
 import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { protectedRoutesUrl } from "../../features/services/auth.service";
+import { setUser } from "../../features/redux/slice/authSlice";
 
 export default function AuthSessionSync({ user = null }) {
+  const dispatch = useDispatch();
+  const userId = user?._id || user?.id || null;
 
   useEffect(() => {
-    let active = true;
+    if (!userId) return;
 
-    if (!user) {
-      return () => {
-        active = false;
-      };
-    }
+    let active = true;
 
     const syncCookieSession = async () => {
       try {
-        await protectedRoutesUrl();
+        const res = await protectedRoutesUrl();
+        const nextUser = res?.data?.data ?? null;
+
+        if (!active || !nextUser) return;
+        dispatch(setUser(nextUser));
       } catch {
         if (!active) return;
       }
@@ -27,7 +31,7 @@ export default function AuthSessionSync({ user = null }) {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [userId, dispatch]);
 
   return null;
 }

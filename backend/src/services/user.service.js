@@ -458,7 +458,21 @@ class userServices {
             throw new AppError("User no longer exists", 401);
         }
 
-        return user
+        return {
+            _id: user._id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            role: user.role,
+            avatar: user.avatar,
+            isVerified: user.isVerified,
+            lastSeen: user.lastSeen,
+            isOnline: user.isOnline,
+            authProviders: user.authProviders,
+            profileImage: user.profileImage,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt
+        }
     }
 
     async verifyEmail(token) {
