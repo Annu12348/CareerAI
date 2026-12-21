@@ -1,8 +1,8 @@
 "use client";
 
-import { SidebarProvider, useSidebar } from "@/components/common/SideBar";
-import SideBar from "@/components/common/SideBar";
-import Navbar from "@/components/common/Navbar";
+import { SidebarProvider, useSidebar } from '../../../components/common/SidebarContext'
+import SideBar from "../../../components/common/SideBar";
+import Navbar from "../../../components/common/Navbar";
 import Link from "next/link"
 import ResumeStatus from "./ResumeStatus";
 import ResumeFilters from "./ResumeFilters";

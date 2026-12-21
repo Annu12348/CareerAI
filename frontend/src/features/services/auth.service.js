@@ -83,3 +83,7 @@ export const resendVerification = async (email) => {
 export const logout = async () => {
     return await instance.post("/users/logout")
 }
+
+export const userProfile = async (image) => {
+    return await instance.patch("/users/profile-image", {image})
+}

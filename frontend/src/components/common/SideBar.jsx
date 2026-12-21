@@ -1,146 +1,15 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  createContext,
-  useContext,
-  useState,
-} from "react";
+import { useState } from "react";
+import { FaBriefcase, FaChessQueen } from "react-icons/fa";
+import { IoIosLogOut } from "react-icons/io";
+import { HiOutlineMenuAlt2, HiOutlineX } from "react-icons/hi";
+import { useSidebar } from "./SidebarContext";
+import { linksTop, linksBottom, isActiveRoute } from "./SidebarLink";
 
-import {
-  FaBriefcase,
-  FaCode,
-  FaChessQueen,
-} from "react-icons/fa";
-
-import {
-  AiFillHome,
-  AiOutlineFileJpg,
-} from "react-icons/ai";
-
-import {
-  IoMdChatbubbles,
-  IoMdSettings,
-  IoIosLogOut,
-} from "react-icons/io";
-
-import { FaUserGroup } from "react-icons/fa6";
-import { CiStickyNote } from "react-icons/ci";
-import { BsJournalCode } from "react-icons/bs";
-import { CgProfile } from "react-icons/cg";
-
-import {
-  HiOutlineMenuAlt2,
-  HiOutlineX,
-} from "react-icons/hi";
-
-const SidebarContext = createContext(null);
-
-export function useSidebar() {
-  const context = useContext(SidebarContext);
-
-  if (!context) {
-    throw new Error(
-      "useSidebar must be used within a SidebarProvider."
-    );
-  }
-
-  return context;
-}
-
-export function SidebarProvider({ children }) {
-  const [collapsed, setCollapsed] = useState(false);
-
-  const toggleSidebar = () => {
-    setCollapsed((previous) => !previous);
-  };
-
-  return (
-    <SidebarContext.Provider
-      value={{ collapsed, toggleSidebar }}
-    >
-      {children}
-    </SidebarContext.Provider>
-  );
-}
-
-const linksTop = [
-  {
-    id: "dashboard",
-    icon: AiFillHome,
-    text: "Dashboard",
-    href: "/users/dashboard",
-  },
-  {
-    id: "resumes",
-    icon: AiOutlineFileJpg,
-    text: "My Resumes",
-    href: "/users/resumes",
-  },
-  {
-    id: "ai-chat",
-    icon: IoMdChatbubbles,
-    text: "AI Chat",
-    href: "/users/ai-chat",
-  },
-  {
-    id: "interview-prep",
-    icon: FaUserGroup,
-    text: "Interview Prep",
-    href: "/users/interview-prep",
-  },
-  {
-    id: "code-review",
-    icon: FaCode,
-    text: "Code Review",
-    href: "/users/code-review",
-  },
-  {
-    id: "notes",
-    icon: CiStickyNote,
-    text: "Notes",
-    href: "/users/notes",
-  },
-  {
-    id: "job-recommendations",
-    icon: BsJournalCode,
-    text: "Job Recommendations",
-    href: "/users/job-recommendations",
-  },
-];
-
-const linksBottom = [
-  {
-    id: "profile",
-    icon: CgProfile,
-    text: "Profile",
-    href: "/auth/profile",
-  },
-  {
-    id: "settings",
-    icon: IoMdSettings,
-    text: "Settings",
-    href: "/users/settings",
-  },
-];
-
-function isActiveRoute(pathname, href) {
-  if (!pathname || !href) return false;
-
-  return (
-    pathname === href ||
-    pathname.startsWith(`${href}/`)
-  );
-}
-
-function SidebarLink({
-  item,
-  pathname,
-  onNavigate,
-  collapsed,
-}) {
+function SidebarLink({ item, pathname, onNavigate, collapsed }) {
   const Icon = item.icon;
   const active = isActiveRoute(pathname, item.href);
 
@@ -166,35 +35,22 @@ function SidebarLink({
         aria-hidden="true"
         className={[
           "shrink-0 text-xl transition-colors",
-          active
-            ? "text-indigo-300"
-            : "text-slate-400 group-hover:text-white",
+          active ? "text-indigo-300" : "text-slate-400 group-hover:text-white",
         ].join(" ")}
       />
 
-      {!collapsed && (
-        <span className="min-w-0 flex-1">
-          {item.text}
-        </span>
-      )}
+      {!collapsed && <span className="min-w-0 flex-1">{item.text}</span>}
 
       {!collapsed && active && (
-        <span
-          aria-hidden="true"
-          className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400"
-        />
+        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
       )}
     </Link>
   );
 }
 
-export default function SideBar({
-  onLogout,
-  onUpgrade,
-}) {
+export default function SideBar({ onLogout, onUpgrade }) {
   const pathname = usePathname();
   const { collapsed, toggleSidebar } = useSidebar();
-
   const [mobileOpen, setMobileOpen] = useState(false);
 
   function closeMobileMenu() {
@@ -215,7 +71,6 @@ export default function SideBar({
 
   return (
     <>
-      {/* Mobile menu trigger */}
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
@@ -227,7 +82,6 @@ export default function SideBar({
         <HiOutlineMenuAlt2 size={22} />
       </button>
 
-      {/* Mobile backdrop */}
       {mobileOpen && (
         <button
           type="button"
@@ -245,12 +99,9 @@ export default function SideBar({
           "transition-[width,transform] duration-200 ease-out",
           "w-[min(82vw,280px)]",
           collapsed ? "lg:w-[76px]" : "lg:w-[250px] xl:w-[260px]",
-          mobileOpen
-            ? "translate-x-0"
-            : "-translate-x-full lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         ].join(" ")}
       >
-        {/* Brand */}
         <div
           className={[
             "flex h-[72px] shrink-0 items-center border-b border-white/[0.07] px-5",
@@ -269,9 +120,7 @@ export default function SideBar({
 
             {!collapsed && (
               <span className="text-xl font-bold leading-none tracking-tight">
-                Career
-                <span className="text-indigo-400">AI</span>
-
+                Career<span className="text-indigo-400">AI</span>
                 <span className="mt-1.5 block text-[10px] font-medium tracking-[0.16em] text-slate-500">
                   YOUR AI CAREER COPILOT
                 </span>
@@ -289,26 +138,18 @@ export default function SideBar({
           </button>
         </div>
 
-        {/* Desktop collapse button */}
         <div className="hidden shrink-0 border-b border-white/[0.07] p-2 lg:block">
           <button
             type="button"
             onClick={toggleSidebar}
-            aria-label={
-              collapsed ? "Expand sidebar" : "Collapse sidebar"
-            }
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
             className="flex min-h-10 w-full items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
           >
-            {collapsed ? (
-              <HiOutlineMenuAlt2 size={22} />
-            ) : (
-              <HiOutlineX size={22} />
-            )}
+            {collapsed ? <HiOutlineMenuAlt2 size={22} /> : <HiOutlineX size={22} />}
           </button>
         </div>
 
-        {/* Scrollable navigation */}
         <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-5 [scrollbar-color:#34394a_transparent] [scrollbar-width:thin]">
           {!collapsed && (
             <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
@@ -316,10 +157,7 @@ export default function SideBar({
             </p>
           )}
 
-          <nav
-            aria-label="Main navigation"
-            className="space-y-1"
-          >
+          <nav aria-label="Main navigation" className="space-y-1">
             {linksTop.map((item) => (
               <SidebarLink
                 key={item.id}
@@ -339,10 +177,7 @@ export default function SideBar({
             </p>
           )}
 
-          <nav
-            aria-label="Account navigation"
-            className="space-y-1"
-          >
+          <nav aria-label="Account navigation" className="space-y-1">
             {linksBottom.map((item) => (
               <SidebarLink
                 key={item.id}
@@ -355,7 +190,6 @@ export default function SideBar({
           </nav>
         </div>
 
-        {/* Bottom actions */}
         <div className="shrink-0 space-y-4 border-t border-white/[0.07] p-3">
           {!collapsed && (
             <section className="rounded-xl border border-indigo-400/20 bg-gradient-to-br from-indigo-500/15 to-violet-500/[0.06] p-4">
@@ -363,10 +197,7 @@ export default function SideBar({
                 <FaChessQueen size={20} aria-hidden="true" />
               </div>
 
-              <h2 className="text-sm font-semibold text-white">
-                Upgrade to Pro
-              </h2>
-
+              <h2 className="text-sm font-semibold text-white">Upgrade to Pro</h2>
               <p className="mt-1.5 text-xs leading-5 text-slate-400">
                 Get full access to AI features, premium templates and more.
               </p>
@@ -402,11 +233,7 @@ export default function SideBar({
               collapsed ? "justify-center" : "",
             ].join(" ")}
           >
-            <IoIosLogOut
-              aria-hidden="true"
-              className="shrink-0 text-xl"
-            />
-
+            <IoIosLogOut aria-hidden="true" className="shrink-0 text-xl" />
             {!collapsed && "Logout"}
           </button>
 
