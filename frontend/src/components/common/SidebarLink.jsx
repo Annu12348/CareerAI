@@ -16,10 +16,19 @@ export const linksTop = [
   { id: "job-recommendations", icon: BsJournalCode, text: "Job Recommendations", href: "/users/job-recommendations" },
 ];
 
-export const linksBottom = [
-  { id: "profile", icon: CgProfile, text: "Profile", href: "/auth/profile" },
-  { id: "settings", icon: IoMdSettings, text: "Settings", href: "/users/settings" },
-];
+export function getLinksBottom(userId) {
+  return [
+    {
+      id: "profile",
+      icon: CgProfile,
+      text: "Profile",
+      href: `/users/profile/${userId}`,
+    },
+    { id: "settings", icon: IoMdSettings, text: "Settings", href: "/users/settings" },
+  ];
+}
+
+export const linksBottom = getLinksBottom();
 
 export function isActiveRoute(pathname, href) {
   if (!pathname || !href) return false;

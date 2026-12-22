@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { FaBriefcase, FaChessQueen } from "react-icons/fa";
 import { IoIosLogOut } from "react-icons/io";
 import { HiOutlineMenuAlt2, HiOutlineX } from "react-icons/hi";
 import { useSidebar } from "./SidebarContext";
-import { linksTop, linksBottom, isActiveRoute } from "./SidebarLink";
+import { linksTop, getLinksBottom, isActiveRoute } from "./SidebarLink";
+import useLogout from "../../features/hooks/useLogout";
 
 function SidebarLink({ item, pathname, onNavigate, collapsed }) {
   const Icon = item.icon;
@@ -51,17 +53,26 @@ function SidebarLink({ item, pathname, onNavigate, collapsed }) {
 export default function SideBar({ onLogout, onUpgrade }) {
   const pathname = usePathname();
   const { collapsed, toggleSidebar } = useSidebar();
+  const { user } = useSelector((state) => state.Auth);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const { logouts, loading } = useLogout();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const linksBottom = getLinksBottom(mounted ? user?._id : undefined);
 
   function closeMobileMenu() {
     setMobileOpen(false);
   }
 
-  function handleLogout() {
-    if (typeof onLogout === "function") {
-      onLogout();
-    }
-  }
+  //function handleLogout() {
+  //if (typeof onLogout === "function") {
+  //onLogout();
+  // }
+  // }
 
   function handleUpgrade() {
     if (typeof onUpgrade === "function") {
@@ -226,15 +237,15 @@ export default function SideBar({ onLogout, onUpgrade }) {
 
           <button
             type="button"
-            onClick={handleLogout}
-            title={collapsed ? "Logout" : undefined}
+            onClick={logouts}
+            disabled={loading}
             className={[
               "inline-flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rose-300 transition hover:bg-rose-500/10 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400",
               collapsed ? "justify-center" : "",
             ].join(" ")}
           >
             <IoIosLogOut aria-hidden="true" className="shrink-0 text-xl" />
-            {!collapsed && "Logout"}
+            {loading ? "Logging out..." : "Logout"}
           </button>
 
           {!collapsed && (
