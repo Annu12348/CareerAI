@@ -84,6 +84,9 @@ export const logout = async () => {
     return await instance.post("/users/logout")
 }
 
-export const userProfile = async (image) => {
-    return await instance.patch("/users/profile-image", {image})
+export const userProfile = async (file) => {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    return await instance.patch("/users/profile-image", formData)
 }

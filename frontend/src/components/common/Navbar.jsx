@@ -80,14 +80,20 @@ const Navbar = ({
   const displayName = mounted
     ? user?.firstName || user?.lastName || "Your Profile"
     : "Your Profile";
+
   const displayRole = mounted
     ? user?.role || "CareerAI Member"
     : "CareerAI Member";
+
   const email = mounted ? user?.email || "" : "";
+
   const profileHref =
     mounted && user?._id ? `/users/profile/${user._id}` : "/users/profile";
+
   const avatarUrl =
-    "https://images.unsplash.com/photo-1797238203171-9f40660d083e?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+    mounted && user?.profileImage?.url
+      ? user.profileImage.url
+      : "/images/default-avatar.png";
 
   const computedUnreadCount = localNotifications.filter(
     (notification) => notification.unread
@@ -231,9 +237,8 @@ const Navbar = ({
                         className="flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
                       >
                         <span
-                          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                            notification.unread ? "bg-indigo-500" : "bg-transparent"
-                          }`}
+                          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.unread ? "bg-indigo-500" : "bg-transparent"
+                            }`}
                         />
 
                         <span className="min-w-0 flex-1">
@@ -303,9 +308,8 @@ const Navbar = ({
 
               <FiChevronDown
                 aria-hidden="true"
-                className={`hidden shrink-0 text-slate-400 transition-transform sm:block ${
-                  profileOpen ? "rotate-180" : ""
-                }`}
+                className={`hidden shrink-0 text-slate-400 transition-transform sm:block ${profileOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 

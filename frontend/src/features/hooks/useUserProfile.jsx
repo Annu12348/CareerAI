@@ -1,26 +1,37 @@
-import React, { useState } from 'react'
+"use client"
+
+import { useState } from "react"
+import { userProfile } from "../services/auth.service"
 
 const useUserProfile = () => {
-    const [ error, setError ] = useState(null)
-    const [ loading, setLoading ] = useState(false)
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(false)
 
-    const userProfile = async () => {
-      setLoading(true);
-      setError(null);
+  const userProfileImage = async (file) => {
+    setLoading(true)
+    setError(null)
 
-      try {
-        const response = await userProfile()
-      } catch (error) {
-        const message =
-        err?.response?.data?.message || "Failed to update profile photo";
-      setError(message);
-      throw err;
-      } finally {
-        setLoading(false)
-      }
+    try {
+      const response = await userProfile(file)
+      console.log(response?.data ?? response)
+      return response?.data ?? response;
+    } catch (err) {
+      const message =
+        err?.response?.data?.message || "Failed to update profile photo"
+      setError(message)
+      throw err
+    } finally {
+      setLoading(false)
     }
-    
-  return {}
+  }
+
+  return {
+    userProfileImage,
+    loading,
+    error,
+  }
 }
 
-export default useUserProfile
+export default useUserProfile;
+
+//4:00 to 6:00
