@@ -13,19 +13,11 @@ export const AuthSlice = createSlice({
     },
 
     updateUser: (state, action) => {
-      if (!state.user || !action.payload) return;
-
-      const payload = action.payload;
-
-      state.user = {
-        ...state.user,
-        ...payload,
-        profileImage: payload.profileImage 
-        ? {
-          ...(state.user.profileImage || {}),
-          ...payload.profileImage
+      if (state.user) {
+        state.user = {
+          ...state.user,
+          ...action.payload
         }
-        : state.user.profileImage
       }
     },
 

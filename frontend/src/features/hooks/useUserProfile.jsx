@@ -2,10 +2,13 @@
 
 import { useState } from "react"
 import { userProfile } from "../services/auth.service"
+import { useDispatch } from "react-redux"
+import { updateUser } from "../redux/slice/authSlice"
 
 const useUserProfile = () => {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
+  const dispatch = useDispatch()
 
   const userProfileImage = async (file) => {
     setLoading(true)
@@ -13,8 +16,9 @@ const useUserProfile = () => {
 
     try {
       const response = await userProfile(file)
-      console.log(response?.data ?? response)
-      return response?.data ?? response;
+      const profileImage = response.data.data.profileImage
+      dispatch(updateUser({profileImage}))
+      return profileImage;
     } catch (err) {
       const message =
         err?.response?.data?.message || "Failed to update profile photo"

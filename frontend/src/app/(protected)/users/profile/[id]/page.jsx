@@ -79,6 +79,7 @@ const page = () => {
   const [photoFile, setPhotoFile] = useState(null)
 
   const fileInputRef = useRef(null)
+  const previewUrlRef = useRef(null)
 
   // Profile Image API Hook
   const {
@@ -96,8 +97,12 @@ const page = () => {
 
   // Sync profile image from Redux user
   useEffect(() => {
-    if (user?.profileImage?.url) {
-      setProfilePhoto(user.profileImage.url)
+    const reduxImage = user?.profileImage?.url
+
+    if (reduxImage) {
+      setProfilePhoto(reduxImage)
+    } else {
+      setProfilePhoto(DEFAULT_PROFILE_PHOTO)
     }
   }, [user?.profileImage?.url])
 
@@ -105,11 +110,11 @@ const page = () => {
   // Cleanup Blob URL
   useEffect(() => {
     return () => {
-      if (profilePhoto.startsWith("blob:")) {
-        URL.revokeObjectURL(profilePhoto)
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current)
       }
     }
-  }, [profilePhoto])
+  }, [])
 
 
   // Open File Selector
@@ -127,20 +132,59 @@ const page = () => {
 
     if (!file) return
 
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ]
+
     // Image validation
-    if (!file.type.startsWith("image/")) {
+    if (!allowedTypes.includes(file.type)) {
       e.target.value = ""
+      alert("Please select a JPG, PNG or WEBP image.")
+      return
+    }
+
+     // Validate image size (5MB)
+     if (file.size > 5 * 1024 * 1024) {
+      e.target.value = ""
+      alert("Image size must be less than 5MB.")
       return
     }
 
     // Keep previous image for rollback
-    const previousPhoto = profilePhoto
+    const previousPhoto = user?.profileImage?.url || DEFAULT_PROFILE_PHOTO
 
     // Create local preview
-    const imageUrl = URL.createObjectURL(file)
+    const previewUrl = URL.createObjectURL(file)
+
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current)
+    }
+
+    previewUrlRef.current = previewUrl
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     setPhotoFile(file)
-    setProfilePhoto(imageUrl)
+    setProfilePhoto(previewUrl)
 
     // Reset input
     e.target.value = ""
@@ -493,11 +537,10 @@ const page = () => {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                          isActive
+                        className={`shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${isActive
                             ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200"
                             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                        }`}
+                          }`}
                       >
                         {tab.label}
                       </button>
