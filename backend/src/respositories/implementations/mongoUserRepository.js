@@ -181,7 +181,7 @@ class mongoUserRepository extends IUserRepository {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     runValidators: true
                 }
             )
@@ -239,7 +239,7 @@ class mongoUserRepository extends IUserRepository {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     runValidators: true
                 }
             )
