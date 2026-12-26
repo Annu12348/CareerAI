@@ -1,9 +1,9 @@
 "use client"
 import React, { useState } from 'react'
-import { forgetPassword, resetPassword, verifyOtpApi } from '../services/auth.service';
+import { forgetPassword, resetPassword, verifyOtpApi } from '../../services/auth.service';
 import { useRouter } from 'next/navigation';
 import { toast } from "react-toastify";
-import { validationForgotPassword, validationResetPassword, validationVerifyOTP } from '../validator/auth.validator';
+import { validationForgotPassword, validationResetPassword, validationVerifyOTP } from '../../validator/auth.validator';
 
 const useForgetPassword = () => {
     const [page, setPage] = useState(1)

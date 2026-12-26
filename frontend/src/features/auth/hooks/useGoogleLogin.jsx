@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react'
-import { getGoogleLoginUrl } from '../services/auth.service';
+import { getGoogleLoginUrl } from '../../services/auth.service';
 
 const useGoogleLogin = () => {
     const handleGoogleLogin = async () => {

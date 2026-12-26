@@ -9,7 +9,7 @@ import { IoIosLogOut } from "react-icons/io";
 import { HiOutlineMenuAlt2, HiOutlineX } from "react-icons/hi";
 import { useSidebar } from "./SidebarContext";
 import { linksTop, getLinksBottom, isActiveRoute } from "./SidebarLink";
-import useLogout from "../../features/hooks/useLogout";
+import useLogout from "../../features/auth/hooks/useLogout";
 
 function SidebarLink({ item, pathname, onNavigate, collapsed }) {
   const Icon = item.icon;

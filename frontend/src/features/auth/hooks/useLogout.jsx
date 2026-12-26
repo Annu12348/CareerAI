@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { logout } from '../services/auth.service'
-import { setClear } from '../redux/slice/authSlice'
+import { logout } from '../../services/auth.service'
+import { setClear } from '../../redux/slice/authSlice'
 import { useRouter } from 'next/navigation'
 
 const useLogout = () => {

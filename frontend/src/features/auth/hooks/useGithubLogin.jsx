@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react'
-import { getGithubLoginUrl } from '../services/auth.service';
+import { getGithubLoginUrl } from '../../services/auth.service';
 
 const useGithubLogin = () => {
 

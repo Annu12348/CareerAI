@@ -11,7 +11,7 @@ import {
   RefreshCw,
   Mail,
 } from "lucide-react";
-import { useVerifyEmail } from "../../../hooks/useVerifyEmail";
+import { useVerifyEmail } from "../../../auth/hooks/useVerifyEmail";
 
 const REDIRECT_SECONDS = 5;
 

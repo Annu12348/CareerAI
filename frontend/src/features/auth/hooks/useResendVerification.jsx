@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { resendVerification } from "../services/auth.service";
+import { resendVerification } from "../../services/auth.service";
 
 const RESEND_COOLDOWN_SECONDS = 45;
 

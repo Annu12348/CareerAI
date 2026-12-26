@@ -11,7 +11,7 @@ const baseCookieOptions = {
 
 export const accessCookieOptions = {
     ...baseCookieOptions,
-    maxAge: 1 * 60 * 1000
+    maxAge: 15 * 60 * 1000
 }
 
 export const refreshCookieOptions = {

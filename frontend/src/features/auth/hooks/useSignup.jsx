@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useRouter } from "next/navigation";
-import { validationSignup } from '../validator/auth.validator';
-import { signupApi } from '../services/auth.service';
+import { validationSignup } from '../../validator/auth.validator';
+import { signupApi } from '../../services/auth.service';
 
 const useSignup = () => {
     const [error, setError] = useState({});

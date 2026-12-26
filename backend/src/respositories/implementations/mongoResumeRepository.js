@@ -55,7 +55,7 @@ class mongoResumeRepository extends IResumeRepository {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     runValidators: true
                 }
             )

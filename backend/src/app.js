@@ -37,7 +37,7 @@ app.use("/api/v1/users", userRoutes)
 app.use("/api/v1/users/google", googleRoutes);
 app.use("/api/v1/users/github", githubRoutes);
 
-app.use("/api/v1/resumes", resumeRoutes)
+app.use("/api/v1/resume", resumeRoutes)
 
 app.use(errorHandlingMiddleware)
 

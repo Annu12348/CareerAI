@@ -13,8 +13,6 @@ const resumeSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      minlength: [2, "Resume title must be at least 2 characters"],
-      maxlength: [100, "Resume title cannot exceed 100 characters"],
     },
 
     personalInfo: {

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Mail, ArrowLeft } from "lucide-react";
-import { useResendVerification } from "../../../hooks/useResendVerification";
+import { useResendVerification } from "../../../auth/hooks/useResendVerification";
 
 export default function CheckEmailCard() {
   const searchParams = useSearchParams();

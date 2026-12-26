@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import useLogout from "../../features/hooks/useLogout";
+import useLogout from "../../features/auth/hooks/useLogout";
 import {
   FiSearch,
   FiBell,

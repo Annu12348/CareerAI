@@ -7,11 +7,11 @@ import Input from '../../../../components/ui/Input'
 import Button from '../../../../components/ui/Button'
 import SignupFooter from '../signup/SignupFooter'
 import SignupHeader from '../signup/SignupHeader'
-import useLogin from '../../../hooks/useLogin'
+import useLogin from '../../../auth/hooks/useLogin'
 import Link from 'next/link';
 import Label from '../../../../components/ui/Label';
-import useGoogleLogin from '../../../hooks/useGoogleLogin';
-import useGithubLogin from '../../../hooks/useGithubLogin';
+import useGoogleLogin from '../../../auth/hooks/useGoogleLogin';
+import useGithubLogin from '../../../auth/hooks/useGithubLogin';
 
 const LoginForm = () => {
     const { error, loading, formData, changeHandler, submitHandler } = useLogin()

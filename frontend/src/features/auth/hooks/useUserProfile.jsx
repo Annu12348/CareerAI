@@ -1,9 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { userProfile } from "../services/auth.service"
+import { userProfile } from "../../services/auth.service"
 import { useDispatch } from "react-redux"
-import { updateUser } from "../redux/slice/authSlice"
+import { updateUser } from "../../redux/slice/authSlice"
 
 const useUserProfile = () => {
   const [error, setError] = useState(null)

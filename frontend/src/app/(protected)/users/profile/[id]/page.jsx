@@ -5,7 +5,7 @@ import React, { useRef, useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import SideBar from '../../../../../components/common/SideBar'
 import { SidebarProvider } from '../../../../../components/common/SidebarContext'
-import useUserProfile from '../../../../../features/hooks/useUserProfile'
+import useUserProfile from '../../../../../features/auth/hooks/useUserProfile'
 
 import { FaCamera } from "react-icons/fa"
 import { CiEdit } from "react-icons/ci"
@@ -145,8 +145,8 @@ const page = () => {
       return
     }
 
-     // Validate image size (5MB)
-     if (file.size > 5 * 1024 * 1024) {
+    // Validate image size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
       e.target.value = ""
       alert("Image size must be less than 5MB.")
       return
@@ -164,25 +164,6 @@ const page = () => {
 
     previewUrlRef.current = previewUrl
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     setPhotoFile(file)
     setProfilePhoto(previewUrl)
 
@@ -190,30 +171,29 @@ const page = () => {
     e.target.value = ""
 
     try {
+      // API upload + Redux update
+      const profileImage = await userProfileImage(file)
 
-      // Upload image to backend
-      const response = await userProfileImage(file)
-
-      // Extract ImageKit URL
-      const uploadedImageUrl =
-        response?.data?.profileImage?.url
-
-      if (!uploadedImageUrl) {
+      if (!profileImage?.url) {
         throw new Error("Profile image URL not found")
       }
 
-      // Update profile image
-      setProfilePhoto(uploadedImageUrl)
-
+      // Set uploaded image
+      setProfilePhoto(profileImage.url)
       setPhotoFile(null)
 
+      // Cleanup preview
+      URL.revokeObjectURL(previewUrl)
+      previewUrlRef.current = null
     } catch (error) {
-
       // Restore previous image
       setProfilePhoto(previousPhoto)
-
       setPhotoFile(null)
 
+      URL.revokeObjectURL(previewUrl)
+      previewUrlRef.current = null
+
+      console.error("Profile image upload failed:", error)
     }
   }
 
@@ -538,8 +518,8 @@ const page = () => {
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
                         className={`shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${isActive
-                            ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200"
-                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                          ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                           }`}
                       >
                         {tab.label}

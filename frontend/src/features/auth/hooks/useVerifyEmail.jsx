@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { accountVerify } from "../services/auth.service";
+import { accountVerify } from "../../services/auth.service";
 
 export const useVerifyEmail = () => {
     const [loading, setLoading] = useState(false);

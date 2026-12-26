@@ -41,7 +41,7 @@ class mongoUserRepository extends IUserRepository {
                     password: hashedPassword
                 }
             }, {
-                new: true,
+                returnDocument: "after",
                 runValidators: true,
             }
             ).select("_id, email")
@@ -62,7 +62,7 @@ class mongoUserRepository extends IUserRepository {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     runValidators: true
                 }
             ).select("profileImage");
@@ -112,7 +112,7 @@ class mongoUserRepository extends IUserRepository {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     runValidators: true
                 }
             )

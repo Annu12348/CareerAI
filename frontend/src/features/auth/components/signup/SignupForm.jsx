@@ -6,10 +6,10 @@ import SignupHeader from "./SignupHeader";
 import SocialSignup from "./SocialSignup";
 import AuthDivider from "./AuthDivider";
 import SignupFooter from "./SignupFooter";
-import useSignup from "../../../hooks/useSignup";
+import useSignup from "../../../auth/hooks/useSignup";
 import Label from "../../../../components/ui/Label";
-import useGoogleSignup from "../../../hooks/useGoogleSignup";
-import useGithubSignup from "../../../hooks/useGithubSignup";
+import useGoogleSignup from "../../../auth/hooks/useGoogleSignup";
+import useGithubSignup from "../../../auth/hooks/useGithubSignup";
 const SignupForm = () => {
  const { formData, error, changeHandler, submitHandler, loading } = useSignup()
  const handleGoogleSignup = useGoogleSignup()
