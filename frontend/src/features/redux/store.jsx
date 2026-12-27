@@ -11,9 +11,10 @@ import {
   REGISTER,
 } from 'redux-persist';
 import AuthSlice from './slice/authSlice';
+import ResumeSlice from './slice/resumeSlice'
 
 const persistConfig = {
-  key: 'Vingo_root',
+  key: 'CareerAI',
   version: 1,
   storage,
   whitelist: ['Auth'], // Only Auth state is persisted
@@ -21,6 +22,7 @@ const persistConfig = {
 
 const rootReducer = combineReducers({
   Auth: AuthSlice,
+  Resume: ResumeSlice
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
