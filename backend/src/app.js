@@ -38,7 +38,3 @@ app.use("/api/v1/resume", resumeRoutes)
 app.use(errorHandlingMiddleware)
 
 export default app;
-
-
-//signup improve karna verification ke hisab se.
-//verification api banana 

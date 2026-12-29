@@ -5,8 +5,6 @@ import GoogleServices from "../services/google.service.js";
 import crypto from "crypto";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 
-const frontendUrl = config.FRONT_END_URLS
-
 class GoogleController {
     constructor() {
         this.GooglrService = new GoogleServices()
@@ -86,8 +84,7 @@ class GoogleController {
 
             if (error) {
                 return res.redirect(
-                    "http://localhost:3000/auth/login?error=google_access_denied"
-                    //`${frontendUrl}/login?error=google_access_denied`
+                    `${config.FRONT_END_URLS}/auth/login?error=google_access_denied`
                 );
             }
 
@@ -97,8 +94,7 @@ class GoogleController {
                 typeof savedState !== "string"
             ) {
                 return res.redirect(
-                    "http://localhost:3000/auth/login?error=invalid_google_callback"
-                    //`${frontendUrl}/login?error=invalid_google_callback`
+                    `${config.FRONT_END_URLS}/auth/login?error=invalid_google_callback`
                 );
             }
 
@@ -113,8 +109,7 @@ class GoogleController {
                 )
             ) {
                 return res.redirect(
-                    //`${frontendUrl}/login?error=invalid_oauth_state`
-                    "http://localhost:3000/auth/login?error=invalid_oauth_state"
+                    `${config.FRONT_END_URLS}/auth/login?error=invalid_oauth_state`
                 )
             }
 
@@ -123,17 +118,17 @@ class GoogleController {
             const authResult = await this.GooglrService.handleGoogleAuthWithMode(googleUser, authMode);
 
             if (authResult.status === "REDIRECT_TO_LOGIN") {
-                return res.redirect("http://localhost:3000/auth/login?error=email_already_exists");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/login?error=email_already_exists`);
             }
 
             if (authResult.status === "REDIRECT_TO_SIGNUP") {
-                return res.redirect("http://localhost:3000/auth/signup?error=account_not_found");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/signup?error=account_not_found`);
             }
 
             const user = authResult.user;
 
             if (!user) {
-                return res.redirect("http://localhost:3000/auth/login?error=authentication_failed");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/login?error=authentication_failed`);
             }
 
             //wrong with import
@@ -153,8 +148,7 @@ class GoogleController {
             );
 
             return res.redirect(
-                //`${frontendUrl}/dashboard`
-                "http://localhost:3000/users/resumes"
+                `${config.FRONT_END_URLS}/users/resumes`
             );
 
         } catch (error) {

@@ -3,6 +3,7 @@ import crypto from "crypto";
 import GithubService from "../services/github.service.js"
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js"; // Aapke project ke path ke mutabiq
 import { accessCookieOptions, refreshCookieOptions } from "../config/cookie/cookie.config.js";
+import { config } from "../config/config.js";
 
 class GithubController {
     constructor() {
@@ -75,7 +76,7 @@ class GithubController {
 
             if (error) {
                 return res.redirect(
-                    `http://localhost:3000/auth/login?error=${encodeURIComponent(error_description || "github_access_denied")}`
+                    `${config.FRONT_END_URLS}/auth/login?error=${encodeURIComponent(error_description || "github_access_denied")}`
                 );
             }
 
@@ -84,7 +85,7 @@ class GithubController {
                 typeof state !== "string" ||
                 typeof savedState !== "string"
             ) {
-                return res.redirect("http://localhost:3000/auth/login?error=invalid_github_callback");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/login?error=invalid_github_callback`);
             }
 
             const receivedBuffer = Buffer.from(state);
@@ -94,7 +95,7 @@ class GithubController {
                 receivedBuffer.length !== savedBuffer.length ||
                 !crypto.timingSafeEqual(receivedBuffer, savedBuffer)
             ) {
-                return res.redirect("http://localhost:3000/auth/login?error=invalid_oauth_state");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/login?error=invalid_oauth_state`);
             }
 
             const githubUser = await this.GithubServices.verifyGithubUser(code);
@@ -103,17 +104,17 @@ class GithubController {
             const authResult = await this.GithubServices.handleGithubAuthWithMode(githubUser, authMode);
 
             if (authResult.status === "REDIRECT_TO_LOGIN") {
-                return res.redirect("http://localhost:3000/auth/login?error=email_already_exists");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/login?error=email_already_exists`);
             }
 
             if (authResult.status === "REDIRECT_TO_SIGNUP") {
-                return res.redirect("http://localhost:3000/auth/signup?error=account_not_found");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/signup?error=account_not_found`);
             }
 
             const user = authResult.user;
 
             if (!user) {
-                return res.redirect("http://localhost:3000/auth/login?error=authentication_failed");
+                return res.redirect(`${config.FRONT_END_URLS}/auth/login?error=authentication_failed`);
             }
 
             // Step C: Generate JWT / Auth Tokens using project utilities (Google ki tarah)
@@ -124,7 +125,7 @@ class GithubController {
             res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
             // Final success redirect
-            return res.redirect("http://localhost:3000/users/resumes");
+            return res.redirect(`${config.FRONT_END_URLS}/users/resumes`);
         } catch (error) {
             next(error);
         }
