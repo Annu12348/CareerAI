@@ -31,10 +31,8 @@ export const verifyAuthentication = async () => {
     return null;
   }
 
-  const backendUrl =
-    process.env.API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5000/api/v1";
+  const backendUrl = process.env.NEXT_PUBLIC_API_URL
+   
   const cleanBackendUrl = backendUrl.replace(/\/+$/, "");
 
   const fetchUser = async (token) => {

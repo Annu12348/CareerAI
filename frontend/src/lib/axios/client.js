@@ -4,7 +4,7 @@ import { refreshTokenUrl } from "@/features/services/auth.service";
 
 
 const instance = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL,
+    baseURL: "/api/v1",
     withCredentials: true,
 });
 
