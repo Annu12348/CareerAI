@@ -7,11 +7,7 @@ import errorHandlingMiddleware from './middleware/errorHandling.middleware.js';
 import resumeRoutes from "./routes/resume.routes.js"
 import googleRoutes from "./routes/google.routes.js"
 import githubRoutes from "./routes/github.routes.js"
-
-const allowedOrigins = [
-  "http://localhost:3000",
-  "https://career-ai-woad.vercel.app",
-];
+import { config } from './config/config.js'
 
 const app = express();
 
@@ -26,7 +22,7 @@ app.use(express.json())
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: config.FRONT_END_URLS,
     credentials: true,
   })
 );
