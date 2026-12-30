@@ -1,5 +1,6 @@
 import { OAuth2Client } from "google-auth-library"
 import { config } from "../config.js"
+import { oauthStateCookieOptions } from "../cookie/cookie.config.js";
 
 const googleClient = new OAuth2Client(
     config.GOOGLE_CLIENT_ID,
@@ -17,13 +18,7 @@ const googleConfig = {
 
     stateCookieName: "google_oauth_state",
 
-    stateCookieOptions: {
-        httpOnly: true,
-        secure: config.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 5 * 60 * 1000,
-    }
+    stateCookieOptions: oauthStateCookieOptions
 }
 
 export default googleConfig;
