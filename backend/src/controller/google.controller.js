@@ -78,7 +78,7 @@ class GoogleController {
             )
 
             res.clearCookie(
-                "google_auth_mode", 
+                "google_auth_mode",
                 googleConfig.stateCookieOptions
             );
 
@@ -87,6 +87,14 @@ class GoogleController {
                     `${config.FRONT_END_URLS}/auth/login?error=google_access_denied`
                 );
             }
+
+            console.log("CALLBACK_CHECK:", {
+                live: config.FRONT_END_URLS,
+                code: typeof code,
+                state: typeof state,
+                savedState: typeof savedState,
+                cookies: req.cookies,
+            });
 
             if (
                 typeof code !== "string" ||
