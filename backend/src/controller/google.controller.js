@@ -1,8 +1,6 @@
 import { config } from "../config/config.js";
 import { accessCookieOptions, refreshCookieOptions } from "../config/cookie/cookie.config.js";
-import googleConfig from "../config/google/google.config.js";
 import GoogleServices from "../services/google.service.js";
-import crypto from "crypto";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 
 class GoogleController {
@@ -12,20 +10,7 @@ class GoogleController {
 
     async googleLoginInit(req, res, next) {
         try {
-            const state = await this.GooglrService.generateState()
-
-            res.cookie(
-                googleConfig.stateCookieName,
-                state,
-                googleConfig.stateCookieOptions,
-            );
-
-            res.cookie(
-                "google_auth_mode",
-                "login",
-                googleConfig.stateCookieOptions
-            )
-
+            const state = await this.GooglrService.saveOAuthState("login")
             const authUrl = await this.GooglrService.generateAuthUrl(state)
 
             res.status(200).json({
@@ -38,20 +23,7 @@ class GoogleController {
 
     async googleSignupInit(req, res, next) {
         try {
-            const state = await this.GooglrService.generateState();
-
-            res.cookie(
-                googleConfig.stateCookieName,
-                state,
-                googleConfig.stateCookieOptions
-            )
-
-            res.cookie(
-                "google_auth_mode",
-                "signup",
-                googleConfig.stateCookieOptions
-            );
-
+            const state = await this.GooglrService.saveOAuthState("signup");
             const authUrl = await this.GooglrService.generateAuthUrl(state)
 
             res.status(200).json({
@@ -66,63 +38,29 @@ class GoogleController {
         try {
             const { code, state, error } = req.query;
 
-            const savedState = req.cookies?.[
-                googleConfig.stateCookieName
-            ]
-
-            const authMode = req.cookies?.google_auth_mode || "login";
-
-            res.clearCookie(
-                googleConfig.stateCookieName,
-                googleConfig.stateCookieOptions
-            )
-
-            res.clearCookie(
-                "google_auth_mode",
-                googleConfig.stateCookieOptions
-            );
-
             if (error) {
                 return res.redirect(
                     `${config.FRONT_END_URLS}/auth/login?error=google_access_denied`
                 );
             }
 
-            console.log("CALLBACK_CHECK:", {
-                live: config.FRONT_END_URLS,
-                code: typeof code,
-                state: typeof state,
-                savedState: typeof savedState,
-                cookies: req.cookies,
-            });
-
-            if (
-                typeof code !== "string" ||
-                typeof state !== "string" ||
-                typeof savedState !== "string"
-            ) {
+            if (typeof code !== "string" || typeof state !== "string") {
                 return res.redirect(
                     `${config.FRONT_END_URLS}/auth/login?error=invalid_google_callback`
                 );
             }
 
-            const receivedBuffer = Buffer.from(state);
-            const savedBuffer = Buffer.from(savedState);
+            const oauthData = await this.GooglrService.consumeOAuthState(state);
 
-            if (
-                receivedBuffer.length !== savedBuffer.length ||
-                !crypto.timingSafeEqual(
-                    receivedBuffer,
-                    savedBuffer
-                )
-            ) {
+            if (!oauthData?.mode) {
                 return res.redirect(
                     `${config.FRONT_END_URLS}/auth/login?error=invalid_oauth_state`
-                )
+                );
             }
 
-            const googleUser = await this.GooglrService.verifyGoogleUser(code);
+            const authMode = oauthData.mode;
 
+            const googleUser = await this.GooglrService.verifyGoogleUser(code);
             const authResult = await this.GooglrService.handleGoogleAuthWithMode(googleUser, authMode);
 
             if (authResult.status === "REDIRECT_TO_LOGIN") {
@@ -158,7 +96,6 @@ class GoogleController {
             return res.redirect(
                 `${config.FRONT_END_URLS}/users/resumes`
             );
-
         } catch (error) {
             next(error)
         }

@@ -2,6 +2,10 @@ import crypto from "crypto"
 import mongoUserRepository from "../respositories/implementations/mongoUserRepository.js";
 import AppError from "../utils/error.js";
 import googleConfig from "../config/google/google.config.js";
+import redisClient from "../redis/redis.js";
+
+const OAUTH_STATE_TTL_SECONDS = 300;
+const oauthStateKey = (state) => `oauth:google:state:${state}`
 
 class GoogleServices {
     constructor() {
@@ -10,6 +14,35 @@ class GoogleServices {
 
     generateState() {
         return crypto.randomBytes(32).toString("hex")
+    }
+
+    async saveOAuthState(mode = "login") {
+        const state = this.generateState();
+
+        await redisClient.set(
+            oauthStateKey(state),
+            JSON.stringify({ mode }),
+            { EX: OAUTH_STATE_TTL_SECONDS }
+        )
+
+        return state;
+    }
+
+    async consumeOAuthState(state) {
+        if (!state || typeof state !== "string") return null;
+
+        const key = oauthStateKey(state)
+        const raw = await redisClient.get(key)
+
+        if (!raw) return null
+
+        await redisClient.del(key);
+
+        try {
+            return JSON.parse(raw)
+        } catch (error) {
+            return null;
+        }
     }
 
     generateAuthUrl(state) {
