@@ -529,13 +529,11 @@ class userServices {
             throw new AppError("Failed to generate verification token", 500);
         }
 
-        const FRONTEND_URL = config.FRONT_END_URLS
-
-        if (!FRONTEND_URL) {
+        if (!config.FRONT_END_URLS) {
             throw new AppError("Frontend URL is not configured", 500);
         }
 
-        const verificationUrl = `${FRONTEND_URL}/auth/verify-email?token=${encodeURIComponent(verificationToken)}`;
+        const verificationUrl = `${config.FRONT_END_URLS}/auth/verify-email?token=${encodeURIComponent(verificationToken)}`;
 
         if (!verificationUrl.startsWith("http://") && !verificationUrl.startsWith("https://")) {
             throw new AppError("Invalid verification URL generated", 500);
