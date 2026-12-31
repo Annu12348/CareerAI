@@ -15,6 +15,7 @@ import {
 import redis from "../redis/redis.js";
 import { emailQueue } from "../queues/email.queue.js";
 import imageKitService from "./imagekit.service.js";
+import { config } from "../config/config.js";
 
 const OTP_TTL = 300;
 const OTP_MAX_ATTEMPTS = 5;
@@ -528,7 +529,7 @@ class userServices {
             throw new AppError("Failed to generate verification token", 500);
         }
 
-        const FRONTEND_URL = "http://localhost:3000"
+        const FRONTEND_URL = config.FRONT_END_URLS
 
         if (!FRONTEND_URL) {
             throw new AppError("Frontend URL is not configured", 500);
