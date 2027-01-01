@@ -1,4 +1,181 @@
 import React, { useState } from 'react'
+import Button from '../../../components/ui/Button'
+import { FaUserTie } from "react-icons/fa";
+import Label from '../../../components/ui/Label';
+import Input from '../../../components/ui/Input';
+
+const ResumeForm = () => {
+    const [currentStep, setCurrentStep] = useState(1)
+    const [profileImage, setProfileImage] = useState(null)
+
+    const handleImageChange = (e) => {
+        const file = e.target.files?.[0];
+
+        if (file) {
+            setProfileImage(URL.createObjectURL(file))
+        }
+    }
+
+    const steps = [
+        'Personal Information',
+        'Education',
+        'Experience',
+        'Skills',
+        'Projects',
+        'Review',
+    ]
+    return (
+        <section className="w-full min-w-0 rounded-xl border border-blue-50 bg-white p-3 shadow-sm sm:p-4">
+            <div>
+                <h1 className="text-xl font-bold tracking-tight text-slate-900">
+                    Create Resume
+                </h1>
+                <p className="mt-1 text-[11px] leading-5 text-slate-500">
+                    Build your professional resume and stand out from the crowd.
+                    Fill in your details and create a stunning resume in minutes.
+                </p>
+            </div>
+            <div className="mt-4 overflow-x-auto rounded-lg border border-blue-100 p-1.5">
+                <div className="flex min-w-[520px] items-center">
+                    {steps.map((level, index) => {
+                        const stepNumber = index + 1;
+                        const active = currentStep === stepNumber;
+                        const completed = currentStep > stepNumber
+                        return (
+                            <React.Fragment key={index}>
+                                <Button
+                                    submit="button"
+                                    text={level}
+                                    completed={completed}
+                                    stepNumber={stepNumber}
+                                    active={active}
+                                    onClick={() => setCurrentStep(stepNumber)}
+                                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-2 text-[10px] transition ${active ? "bg-blue-600 font-semibold text-white shadow-sm" : completed ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'} `}
+                                />
+                                {index !== steps.length - 1 && (
+                                    <div className="mx-1 h-5 w-px shrink-0 bg-slate-100" />
+                                )}
+                            </React.Fragment>
+                        )
+                    })}
+                </div>
+            </div>
+            <form>
+                <div className="mt-3 rounded-lg border border-blue-100">
+                    {currentStep === 1 && (
+                        <div>
+                            <div className="flex items-start gap-3 border-b border-blue-50 p-3">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-lg text-white">
+                                    <FaUserTie />
+                                </div>
+
+                                <div>
+                                    <h2 className="text-sm font-bold text-slate-900">
+                                        Personal Information
+                                    </h2>
+
+                                    <p className="mt-1 text-[10px] text-slate-500">
+                                        Tell us about yourself. This information
+                                        will appear at the top of your resume.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="space-y-3 p-3">
+                                <div className="flex items-center gap-4">
+                                    <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100">
+                                        {profileImage ? (
+                                            <img
+                                                src={profileImage}
+                                                alt="Profile"
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <svg
+                                                viewBox="0 0 100 100"
+                                                className="h-16 w-16 text-slate-300"
+                                                fill="currentColor"
+                                            >
+                                                <circle cx="50" cy="32" r="17" />
+                                                <path d="M16 87 C17 62 33 53 50 53 C67 53 83 62 84 87 Z" />
+                                            </svg>
+                                        )}
+                                        <Label
+                                            htmlFor="profileImage"
+                                            className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 text-xs text-white"
+                                            title="Upload profile photo"
+                                            label="📷"
+                                        >
+                                        </Label>
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <Label
+                                            className='block text-[11px] font-semibold text-slate-800'
+                                            label="Profile Image"
+                                        />
+                                        <p className="mt-1 text-[10px] text-slate-500">
+                                            Upload a professional photo (JPG,
+                                            PNG, WEBP)
+                                        </p>
+                                        <Input
+                                            type="file"
+                                            id="profileImage"
+                                            className="mt-2 block w-full max-w-[330px] cursor-pointer rounded-md border border-blue-100 text-[10px] text-slate-600 file:mr-3 file:cursor-pointer file:border-0 file:border-r file:border-blue-100 file:bg-slate-50 file:px-2 file:py-2 file:text-[10px] file:font-medium"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            onChange={handleImageChange}
+                                        />
+                                        <p className="mt-1 text-[10px] text-slate-400">
+                                            Recommended size: 400 × 400px
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <Label
+                                            label="fullName"
+                                            htmlFor="text"
+                                            className="block text-[11px] font-semibold text-slate-800 capitalize "
+                                        />
+                                        <Input
+                                            type="text"
+                                            id="fullName"
+                                            className="mt-1.5 h-[34px] w-full rounded-md border border-blue-100 bg-white px-3 text-[11px] text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                            required="required"
+                                            placeholder='Full Name'
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <Label
+                                            label="fullName"
+                                            htmlFor="text"
+                                            className="block text-[11px] font-semibold text-slate-800 capitalize "
+                                        />
+                                        <Input
+                                            type="text"
+                                            id="fullName"
+                                            className="mt-1.5 h-[34px] w-full rounded-md border border-blue-100 bg-white px-3 text-[11px] text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                            required="required"
+                                            placeholder='Full Name'
+                                        />
+                                    </div>
+                                    {/*renderInput('Email Address', 'email', true, 'email')*/}
+                                </div>
+
+
+
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </form>
+        </section>
+    )
+}
+
+export default ResumeForm
+
+
+{/*import React, { useState } from 'react'
 
 const ResumeRight = () => {
     const [currentStep, setCurrentStep] = useState(1)
@@ -80,7 +257,7 @@ const ResumeRight = () => {
     return (
         <section className="w-full min-w-0 rounded-xl border border-blue-50 bg-white p-3 shadow-sm sm:p-4">
 
-            {/* Page Heading */}
+            {/* Page Heading 
             <div>
                 <h1 className="text-xl font-bold tracking-tight text-slate-900">
                     Create Resume
@@ -92,7 +269,7 @@ const ResumeRight = () => {
                 </p>
             </div>
 
-            {/* Step Navigation */}
+            {/* Step Navigation 
             <div className="mt-4 overflow-x-auto rounded-lg border border-blue-100 p-1.5">
                 <div className="flex min-w-[520px] items-center">
                     {steps.map((step, index) => {
@@ -137,7 +314,7 @@ const ResumeRight = () => {
                 </div>
             </div>
 
-            {/* Form Container */}
+            {/* Form Container 
             <form
                 onSubmit={(e) => {
                     e.preventDefault()
@@ -151,7 +328,7 @@ const ResumeRight = () => {
             >
                 <div className="mt-3 rounded-lg border border-blue-100">
 
-                    {/* Personal Information */}
+                    {/* Personal Information 
                     {currentStep === 1 && (
                         <div>
                             <div className="flex items-start gap-3 border-b border-blue-50 p-3">
@@ -173,7 +350,7 @@ const ResumeRight = () => {
 
                             <div className="space-y-3 p-3">
 
-                                {/* Profile Image */}
+                                {/* Profile Image 
                                 <div className="flex items-center gap-4">
                                     <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100">
                                         {profileImage ? (
@@ -226,28 +403,28 @@ const ResumeRight = () => {
                                     </div>
                                 </div>
 
-                                {/* Name and Email */}
+                                {/* Name and Email 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     {renderInput('Full Name', 'fullName', true)}
                                     {renderInput('Email Address', 'email', true, 'email')}
                                 </div>
 
-                                {/* Phone and Location */}
+                                {/* Phone and Location 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     {renderInput('Phone Number', 'phone')}
                                     {renderInput('Location', 'location')}
                                 </div>
 
-                                {/* LinkedIn and Github */}
+                                {/* LinkedIn and Github 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     {renderInput('LinkedIn URL', 'linkedin', false, 'url')}
                                     {renderInput('GitHub URL', 'github', false, 'url')}
                                 </div>
 
-                                {/* Portfolio */}
+                                {/* Portfolio 
                                 {renderInput('Portfolio URL', 'portfolio', false, 'url')}
 
-                                {/* Professional Summary */}
+                                {/* Professional Summary 
                                 <div>
                                     <label
                                         htmlFor="summary"
@@ -273,7 +450,7 @@ const ResumeRight = () => {
                                 </div>
                             </div>
 
-                            {/* Status and Visibility */}
+                            {/* Status and Visibility 
                             <div className="border-t border-blue-100 p-3">
                                 <h3 className="flex items-center gap-2 text-[11px] font-bold text-slate-800">
                                     <span className="text-blue-600">⚙</span>
@@ -328,7 +505,7 @@ const ResumeRight = () => {
                         </div>
                     )}
 
-                    {/* Education */}
+                    {/* Education 
                     {currentStep === 2 && (
                         <div className="p-4">
                             <h2 className="text-sm font-bold text-slate-900">
@@ -386,7 +563,7 @@ const ResumeRight = () => {
                         </div>
                     )}
 
-                    {/* Experience */}
+                    {/* Experience 
                     {currentStep === 3 && (
                         <div className="p-4">
                             <h2 className="text-sm font-bold text-slate-900">
@@ -442,7 +619,7 @@ const ResumeRight = () => {
                         </div>
                     )}
 
-                    {/* Skills */}
+                    {/* Skills 
                     {currentStep === 4 && (
                         <div className="p-4">
                             <h2 className="text-sm font-bold text-slate-900">
@@ -490,7 +667,7 @@ const ResumeRight = () => {
                         </div>
                     )}
 
-                    {/* Projects */}
+                    {/* Projects 
                     {currentStep === 5 && (
                         <div className="p-4">
                             <h2 className="text-sm font-bold text-slate-900">
@@ -539,7 +716,7 @@ const ResumeRight = () => {
                         </div>
                     )}
 
-                    {/* Review */}
+                    {/* Review 
                     {currentStep === 6 && (
                         <div className="p-4">
                             <h2 className="text-sm font-bold text-slate-900">
@@ -597,7 +774,7 @@ const ResumeRight = () => {
                     )}
                 </div>
 
-                {/* Bottom Navigation */}
+                {/* Bottom Navigation 
                 <div className="mt-3 flex items-center justify-between gap-3">
                     <button
                         type="button"
@@ -622,4 +799,4 @@ const ResumeRight = () => {
     )
 }
 
-export default ResumeRight
+export default ResumeRight*/}

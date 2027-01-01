@@ -1,8 +1,12 @@
 import React from 'react'
 
-const Label = ({label, className}) => {
+const Label = ({label, className, htmlFor, title}) => {
     return (
-        <label className={className}>
+        <label 
+        htmlFor={htmlFor} 
+        title={title}
+        className={className}
+        >
             {label} *
         </label>
     )

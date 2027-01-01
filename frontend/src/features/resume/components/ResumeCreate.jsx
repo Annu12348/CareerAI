@@ -4,7 +4,7 @@
 import { SidebarProvider } from "../../../components/common/SidebarContext";
 import SideBar from "../../../components/common/SideBar";
 import Navbar from "@/components/common/Navbar";
-import ResumeRight from "./ResumeForm";
+import ResumeForm from "./ResumeForm";
 import ResumePreview from "./ResumePreview";
 
 export default function CreateResume() {
@@ -18,7 +18,7 @@ export default function CreateResume() {
 
           <div className="w-full p-3">
             <div className="flex flex-col gap-3 xl:flex-row">
-              <ResumeRight />
+              <ResumeForm />
               <ResumePreview />
             </div>
           </div>
